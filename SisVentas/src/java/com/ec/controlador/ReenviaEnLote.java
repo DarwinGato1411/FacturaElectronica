@@ -4,24 +4,21 @@
  */
 package com.ec.controlador;
 
-import com.ec.entidad.Cliente;
 import com.ec.entidad.Factura;
 import com.ec.entidad.Tipoambiente;
-import com.ec.servicio.ServicioCliente;
 import com.ec.servicio.ServicioFactura;
 import com.ec.servicio.ServicioTipoAmbiente;
 import com.ec.untilitario.ArchivoUtils;
 import com.ec.untilitario.AutorizarDocumentos;
-import com.ec.untilitario.MailerClass;
 import com.ec.untilitario.ParametroLote;
 import com.ec.untilitario.XAdESBESSignature;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.logging.Level;
@@ -36,6 +33,7 @@ import org.zkoss.bind.annotation.ContextType;
 import org.zkoss.bind.annotation.ExecutionArgParam;
 import org.zkoss.bind.annotation.NotifyChange;
 import org.zkoss.zk.ui.Component;
+import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zk.ui.select.Selectors;
 import org.zkoss.zk.ui.select.annotation.Wire;
 
@@ -48,10 +46,13 @@ import org.zkoss.zul.Window;
 public class ReenviaEnLote {
 
     ServicioFactura servicioFactura = new ServicioFactura();
-    ServicioCliente servicioCliente = new ServicioCliente();
     ServicioTipoAmbiente servicioTipoAmbiente = new ServicioTipoAmbiente();
     private Date inicio;
     private Date fin;
+    private List<Integer> idsEnPantalla = new ArrayList<Integer>();
+    private int indiceLote;
+    private boolean loteEnCurso;
+    private String estadoLote = "Pulse REENVIAR EN LOTE";
     private static String PATH_BASE = "";
     private Tipoambiente amb = new Tipoambiente();
 
@@ -63,6 +64,9 @@ public class ReenviaEnLote {
         Selectors.wireComponents(view, this, false);
         inicio = valor.getInicio();
         fin = valor.getFin();
+        if (valor.getIdsFacturas() != null) {
+            idsEnPantalla = valor.getIdsFacturas();
+        }
 
         amb = servicioTipoAmbiente.FindALlTipoambiente();
         //OBTIENE LAS RUTAS DE ACCESO A LOS DIRECTORIOS DE LA TABLA TIPOAMBIENTE
@@ -81,22 +85,69 @@ public class ReenviaEnLote {
     }
 
     @Command
-    @NotifyChange({"lstFacturas"})
-    public void autorizarEnLote()
-            throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
-
-        List<Factura> listaFacturasPendiente = servicioFactura.findBetweenDevueltaPorReenviarSRI(inicio, fin);
-        for (Factura factura : listaFacturasPendiente) {
-            reenviarSRI(factura);
+    @NotifyChange("estadoLote")
+    public void autorizarEnLote() {
+        if (loteEnCurso) {
+            return;
         }
+        if (idsEnPantalla == null || idsEnPantalla.isEmpty()) {
+            List<Factura> pendientes = servicioFactura.findBetweenDevueltaPorReenviarSRI(inicio, fin);
+            idsEnPantalla = new ArrayList<Integer>();
+            if (pendientes != null) {
+                for (Factura factura : pendientes) {
+                    if (factura != null && factura.getIdFactura() != null) {
+                        idsEnPantalla.add(factura.getIdFactura());
+                    }
+                }
+            }
+        }
+        if (idsEnPantalla.isEmpty()) {
+            estadoLote = "No hay facturas en pantalla para reenviar.";
+            return;
+        }
+        loteEnCurso = true;
+        indiceLote = 0;
+        estadoLote = "Procesando 1 de " + idsEnPantalla.size();
+        Events.echoEvent("onProcesarSiguiente", wAutoLote, null);
+    }
 
-        wAutoLote.detach();
+    @Command
+    @NotifyChange("estadoLote")
+    public void procesarSiguiente() {
+        if (idsEnPantalla == null || indiceLote >= idsEnPantalla.size()) {
+            loteEnCurso = false;
+            int total = idsEnPantalla == null ? 0 : idsEnPantalla.size();
+            estadoLote = "Lote terminado. Procesadas " + indiceLote
+                    + " de " + total + " (sin correo).";
+            if (wAutoLote != null) {
+                wAutoLote.detach();
+            }
+            return;
+        }
+        Integer id = idsEnPantalla.get(indiceLote);
+        indiceLote++;
+        try {
+            Factura factura = servicioFactura.findFirIdFact(id);
+            if (factura != null) {
+                reenviarSRI(factura);
+            }
+        } catch (Throwable ex) {
+            Logger.getLogger(ReenviaEnLote.class.getName()).log(Level.SEVERE, "lote reenvio " + id, ex);
+        }
+        estadoLote = "Procesando " + indiceLote + " de " + idsEnPantalla.size();
+        Events.echoEvent("onProcesarSiguiente", wAutoLote, null);
+    }
 
+    public String getEstadoLote() {
+        return estadoLote;
     }
 
 
     public void reenviarSRI(@BindingParam("valor") Factura valor)
             throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
+        if (AutorizarDocumentos.yaAutorizada(valor)) {
+            return;
+        }
 
         String folderGenerados = PATH_BASE + File.separator + amb.getAmGenerados()
                 + File.separator + new Date().getYear()
@@ -182,13 +233,13 @@ public class ReenviaEnLote {
 //
 //            if (resSolicitud.getEstado().equals("RECIBIDA")) {
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException ex) {
-            Logger.getLogger(Tipoambiente.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        try {
 
-            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(claveAccesoComprobante);
+            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(claveAccesoComprobante);
+            if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
+                valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA REENVIO");
+                servicioFactura.modificar(valor);
+                return;
+            }
             for (Autorizacion autorizacion : resComprobante.getAutorizaciones().getAutorizacion()) {
                 FileOutputStream nuevo = null;
 
@@ -198,10 +249,13 @@ public class ReenviaEnLote {
                 nuevo.write(autorizacion.getComprobante().getBytes());
                 if (!autorizacion.getEstado().equals("AUTORIZADO")) {
 
-                    String texto = autorizacion.getMensajes().getMensaje().get(0).getMensaje();
-                    nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getMensaje().getBytes());
-                    if (autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() != null) {
-                        nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional().getBytes());
+                    String texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
+                    if (texto != null) {
+                        nuevo.write(texto.getBytes());
+                    }
+                    String smsInfo = AutorizarDocumentos.infoAdicionalAutorizacion(autorizacion);
+                    if (smsInfo != null && !smsInfo.isEmpty()) {
+                        nuevo.write(smsInfo.getBytes());
                     }
 
                     valor.setMensajesri(texto);
@@ -214,44 +268,17 @@ public class ReenviaEnLote {
 
                     /*se agrega la la autorizacion, fecha de autorizacion y se firma nuevamente*/
                     archivoEnvioCliente = aut.generaXMLFactura(valor, amb, foldervoAutorizado, nombreArchivoXML, Boolean.TRUE, autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
-                    XAdESBESSignature.firmar(archivoEnvioCliente,
-                            nombreArchivoXML,
-                            amb.getAmClaveAccesoSri(),
-                            amb, foldervoAutorizado);
-
                     fEnvio = new File(archivoEnvioCliente);
                 }
 
-                System.out.println("PATH DEL ARCHIVO PARA ENVIAR AL CLIENTE " + archivoEnvioCliente);
-                ArchivoUtils.reporteGeneralPdfMail(archivoEnvioCliente.replace(".xml", ".pdf"), valor.getFacNumero(), "FACT");
-//                ArchivoUtils.zipFile(fEnvio, archivoEnvioCliente);
-                /*GUARDA EL PATH PDF CREADO*/
-                valor.setFacpath(archivoEnvioCliente.replace(".xml", ".pdf"));
+                if (archivoEnvioCliente != null && !archivoEnvioCliente.isEmpty()) {
+                    valor.setFacpath(archivoEnvioCliente.replace(".xml", ".pdf"));
+                }
                 servicioFactura.modificar(valor);
-                /*envia el mail*/
-
-                String[] attachFiles = new String[2];
-                attachFiles[0] = archivoEnvioCliente.replace(".xml", ".pdf");
-                attachFiles[1] = archivoEnvioCliente.replace(".xml", ".xml");
-                MailerClass mail = new MailerClass();
-                if (valor.getIdCliente().getCliClave() == null) {
-                    Cliente mod = valor.getIdCliente();
-                    mod.setCliClave(ArchivoUtils.generaraClaveTemporal());
-                    servicioCliente.modificar(mod);
-                }
-                if (valor.getIdCliente().getCliCorreo() != null) {
-                    mail.sendMailSimple(valor.getIdCliente().getCliCorreo(),
-                            attachFiles,
-                            "FACTURA ELECTRONICA",
-                            valor.getFacClaveAcceso(),
-                            valor.getFacNumeroText(),
-                            valor.getFacTotal(),
-                            valor.getIdCliente().getCliNombre());
-                }
 
             }
-        } catch (RespuestaAutorizacionException ex) {
-            Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (Exception ex) {
+            Logger.getLogger(ReenviaEnLote.class.getName()).log(Level.SEVERE, "reenviarSRI", ex);
         }
 
     }

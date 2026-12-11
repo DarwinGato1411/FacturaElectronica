@@ -19,7 +19,6 @@ import com.ec.untilitario.ArchivoUtils;
 import com.ec.untilitario.AutorizarDocumentos;
 import com.ec.untilitario.MailerClass;
 import com.ec.untilitario.XAdESBESSignature;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
@@ -455,21 +454,21 @@ public class ListaNC {
                         }
 
                     }
-                } catch (RespuestaAutorizacionException ex) {
+                } catch (Exception ex) {
                     Logger.getLogger(ListaNC.class.getName()).log(Level.SEVERE, null, ex);
                 }
             } else {
-                String smsInfo = resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getInformacionAdicional();
+                String smsInfo = AutorizarDocumentos.mensajesRecepcion(resSolicitud);
                 ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
                 valor.setEstadosri(resSolicitud.getEstado());
-                valor.setMensajesri(resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje());
-
+                valor.setMensajesri(smsInfo);
                 servicioNotaCredito.modificar(valor);
             }
         } else {
-            String smsInfo = resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getInformacionAdicional();
+            String smsInfo = AutorizarDocumentos.mensajesRecepcion(resSolicitud);
             valor.setMensajeInf(smsInfo);
-            valor.setMensajesri(resSolicitud.getEstado());
+            valor.setMensajesri(resSolicitud != null && resSolicitud.getEstado() != null
+                    ? resSolicitud.getEstado() : smsInfo);
             servicioNotaCredito.modificar(valor);
         }
 
@@ -639,7 +638,7 @@ public class ListaNC {
 
             }
             consultarFacturaFecha();
-        } catch (RespuestaAutorizacionException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(ListaNC.class.getName()).log(Level.SEVERE, null, ex);
         }
 

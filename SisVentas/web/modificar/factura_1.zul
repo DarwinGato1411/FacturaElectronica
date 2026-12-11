@@ -5,7 +5,6 @@
     <caption label="Modificar" style="font-weight:bold" /> 
    <hbox self="@define(content)" apply="org.zkoss.bind.BindComposer" 
           viewModel="@id('vm') @init('com.ec.controlador.Facturar')" width="100%">
-        <timer id="timer" delay="300000" repeats="true" onTimer="@command('refrescarPagina')" />
         <tabbox  width="100%"  tabscroll="true" >
             <tabs >
                 <tab label="SISTEMA DE FACTURACION" sclass="menutabs"/>

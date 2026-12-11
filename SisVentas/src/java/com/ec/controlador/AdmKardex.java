@@ -16,10 +16,24 @@ import com.ec.servicio.ServicioKardex;
 import com.ec.servicio.ServicioProducto;
 import com.ec.servicio.ServicioTipoKardex;
 import com.ec.untilitario.TotalKardex;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.activation.MimetypesFileTypeMap;
+import org.apache.poi.hssf.usermodel.HSSFCell;
+import org.apache.poi.hssf.usermodel.HSSFCellStyle;
+import org.apache.poi.hssf.usermodel.HSSFFont;
+import org.apache.poi.hssf.usermodel.HSSFRichTextString;
+import org.apache.poi.hssf.usermodel.HSSFRow;
+import org.apache.poi.hssf.usermodel.HSSFSheet;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.zkoss.bind.annotation.AfterCompose;
 import org.zkoss.bind.annotation.BindingParam;
 import org.zkoss.bind.annotation.Command;
@@ -28,10 +42,12 @@ import org.zkoss.bind.annotation.ContextType;
 import org.zkoss.bind.annotation.ExecutionArgParam;
 import org.zkoss.bind.annotation.NotifyChange;
 import org.zkoss.zk.ui.Component;
+import org.zkoss.zk.ui.Executions;
 import org.zkoss.zk.ui.Session;
 import org.zkoss.zk.ui.Sessions;
 import org.zkoss.zk.ui.select.Selectors;
 import org.zkoss.zk.ui.util.Clients;
+import org.zkoss.zul.Filedownload;
 
 /**
  *
@@ -83,7 +99,6 @@ public class AdmKardex {
             listaDetalleKardex = servicioDetalleKardex.findByIdKardex(kardex);
         }
         prodSelected = valor;
-        servicioKardex.verificarKardexGeneralPorProducto(valor.getIdProducto());
 
     }
 
@@ -105,7 +120,11 @@ public class AdmKardex {
 
         try {
             servicioDetalleKardex.eliminar(valor);
-            servicioKardex.verificarKardexGeneral();
+            if (prodSelected != null && prodSelected.getIdProducto() != null) {
+                servicioKardex.verificarKardexGeneralPorProducto(prodSelected.getIdProducto());
+            } else {
+                servicioKardex.verificarKardexGeneral();
+            }
             kardex = servicioKardex.FindALlKardexs(prodSelected);
             listaDetalleKardex.clear();
             if (kardex != null) {
@@ -168,6 +187,104 @@ public class AdmKardex {
             Clients.showNotification("Debe seleccionar un producto",
                     Clients.NOTIFICATION_TYPE_ERROR, null, "end_center", 3000, true);
         }
+    }
+
+    @Command
+    public void exportarExcelMovimientos() {
+        if (listaDetalleKardex == null || listaDetalleKardex.isEmpty()) {
+            Clients.showNotification("No hay movimientos para exportar",
+                    Clients.NOTIFICATION_TYPE_WARNING, null, "middle_center", 3000, true);
+            return;
+        }
+        try {
+            File dosfile = new File(exportarMovimientos());
+            if (dosfile.exists()) {
+                FileInputStream inputStream = new FileInputStream(dosfile);
+                Filedownload.save(inputStream, new MimetypesFileTypeMap().getContentType(dosfile), dosfile.getName());
+            }
+        } catch (FileNotFoundException e) {
+            Clients.showNotification("No se pudo descargar el Excel",
+                    Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 3000, true);
+        } catch (Exception e) {
+            Clients.showNotification("Error al exportar " + e.getMessage(),
+                    Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 3000, true);
+        }
+    }
+
+    private String exportarMovimientos() throws FileNotFoundException, IOException {
+        String directorioReportes = Executions.getCurrent().getDesktop().getWebApp().getRealPath("/reportes");
+        File carpeta = new File(directorioReportes);
+        if (!carpeta.exists()) {
+            carpeta.mkdirs();
+        }
+        String pathSalida = directorioReportes + File.separator + "KardexMovimientos.xls";
+        File archivoXLS = new File(pathSalida);
+        if (archivoXLS.exists()) {
+            archivoXLS.delete();
+        }
+        archivoXLS.createNewFile();
+        FileOutputStream archivo = new FileOutputStream(archivoXLS);
+        HSSFWorkbook wb = new HSSFWorkbook();
+        HSSFSheet s = wb.createSheet("Movimientos");
+        HSSFFont fuente = wb.createFont();
+        fuente.setBoldweight((short) 700);
+        HSSFCellStyle estiloCelda = wb.createCellStyle();
+        estiloCelda.setFont(fuente);
+
+        String producto = "";
+        if (kardex != null && kardex.getIdProducto() != null && kardex.getIdProducto().getProdNombre() != null) {
+            producto = kardex.getIdProducto().getProdNombre();
+        }
+        HSSFRow r = s.createRow(0);
+        HSSFCell titulo = r.createCell(0);
+        titulo.setCellValue(new HSSFRichTextString("Movimientos del producto: " + producto));
+        titulo.setCellStyle(estiloCelda);
+
+        r = s.createRow(2);
+        String[] titulos = {"Fecha kardex", "Cantidad", "Unidad", "Detalle", "Fecha registro", "Tipo", "Kardex Manual", "N Documento"};
+        for (int i = 0; i < titulos.length; i++) {
+            HSSFCell c = r.createCell(i);
+            c.setCellValue(new HSSFRichTextString(titulos[i]));
+            c.setCellStyle(estiloCelda);
+        }
+        int rownum = 3;
+        SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat dtf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+        for (DetalleKardex item : listaDetalleKardex) {
+            r = s.createRow(rownum++);
+            r.createCell(0).setCellValue(new HSSFRichTextString(item.getDetkFechakardex() == null ? "" : df.format(item.getDetkFechakardex())));
+            if (item.getDetkCantidad() != null) {
+                r.createCell(1).setCellValue(item.getDetkCantidad().doubleValue());
+            } else {
+                r.createCell(1).setCellValue(0);
+            }
+            r.createCell(2).setCellValue(new HSSFRichTextString(item.getDetkUnidadFin() == null ? "" : item.getDetkUnidadFin()));
+            r.createCell(3).setCellValue(new HSSFRichTextString(item.getDetkDetalles() == null ? "" : item.getDetkDetalles()));
+            r.createCell(4).setCellValue(new HSSFRichTextString(item.getDetkFechacreacion() == null ? "" : dtf.format(item.getDetkFechacreacion())));
+            String tipo = "";
+            if (item.getIdTipokardex() != null && item.getIdTipokardex().getTipkDescripcion() != null) {
+                tipo = item.getIdTipokardex().getTipkDescripcion();
+            }
+            r.createCell(5).setCellValue(new HSSFRichTextString(tipo));
+            r.createCell(6).setCellValue(new HSSFRichTextString(Boolean.TRUE.equals(item.getDetkKardexmanual()) ? "MANUAL" : "Transaccion"));
+            r.createCell(7).setCellValue(new HSSFRichTextString(numeroDocumento(item)));
+        }
+        for (int k = 0; k < 8; k++) {
+            s.autoSizeColumn(k);
+        }
+        wb.write(archivo);
+        archivo.close();
+        return pathSalida;
+    }
+
+    private String numeroDocumento(DetalleKardex item) {
+        if (item.getIdCompra() != null && item.getIdCompra().getCabNumFactura() != null) {
+            return "COM-" + item.getIdCompra().getCabNumFactura();
+        }
+        if (item.getIdFactura() != null && item.getIdFactura().getFacNumeroText() != null) {
+            return "FACT-" + item.getIdFactura().getFacNumeroText();
+        }
+        return "AJUSTE";
     }
 
     private void findProductoLikeNombre() {

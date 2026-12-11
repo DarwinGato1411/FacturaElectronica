@@ -15,7 +15,6 @@ import com.ec.untilitario.ArchivoUtils;
 import com.ec.untilitario.AutorizarDocumentos;
 import com.ec.untilitario.MailerClass;
 import com.ec.untilitario.XAdESBESSignature;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
@@ -335,21 +334,16 @@ public class ListaRetenciones {
                         }
 
                     }
-                } catch (RespuestaAutorizacionException ex) {
+                } catch (Exception ex) {
                     Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
                 }
             } else {
-                try {
-                    String smsInfo = resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getInformacionAdicional();
-                    ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
-                    valor.setDrcEstadosri(resSolicitud.getEstado());
-                    valor.setDrcMensajesri(resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje());
-                    valor.setRcoMsmInfoSri(smsInfo);
-                    servicioRetencionCompra.modificar(valor);
-                } catch (Exception e) {
-                    valor.setDrcMensajesri(e.getMessage());
-                    servicioRetencionCompra.modificar(valor);
-                }
+                String smsInfo = AutorizarDocumentos.mensajesRecepcion(resSolicitud);
+                ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
+                valor.setDrcEstadosri(resSolicitud.getEstado());
+                valor.setDrcMensajesri(smsInfo);
+                valor.setRcoMsmInfoSri(smsInfo);
+                servicioRetencionCompra.modificar(valor);
             }
         } else {
             valor.setDrcMensajesri(resSolicitud.getEstado());
@@ -517,7 +511,7 @@ public class ListaRetenciones {
                 }
 
             }
-        } catch (RespuestaAutorizacionException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
             valor.setRcoMsmInfoSri(ex.getMessage());
             servicioRetencionCompra.modificar(valor);

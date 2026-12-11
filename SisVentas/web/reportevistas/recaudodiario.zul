@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/style.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/theme.css?v26"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/estadistica.css?v3"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v14"?>
+<?script src="https://kit.fontawesome.com/484b16c999.js"?>
+<?init class="com.ec.seguridad.Autentificador"?>
+<?init class="org.zkoss.zk.ui.util.Composition" arg0="/plantilla/plantilla.zul"?>
+<?link rel="icon" type="image/x-icon" href="/iconos/deckxel.ico"?>
+<zk contentStyle="overflow:auto">
+    <div self="@define(content)" apply="org.zkoss.bind.BindComposer"
+         viewModel="@id('vm') @init('com.ec.controlador.vistas.RecaudoDiarioVm')"
+         sclass="est-page cat_page" width="100%">
+
+        <div class="cat_toolbar">
+            <label class="cat_toolbar_title" value="Recaudo diario por transferencia y efectivo"/>
+            <div class="cat_field">
+                <span>Desde</span>
+                <datebox value="@bind(vm.fechainicio)" format="dd/MM/yyyy" buttonVisible="true" lenient="true"/>
+            </div>
+            <div class="cat_field">
+                <span>Hasta</span>
+                <datebox value="@bind(vm.fechafin)" format="dd/MM/yyyy" buttonVisible="true" lenient="true"/>
+            </div>
+            <button label="Consultar" class="fa-solid fa-magnifying-glass btn_fact btn_primary"
+                    onClick="@command('buscar')"/>
+            <button label="Exportar" class="fa-solid fa-file-excel btn_fact btn_primary"
+                    onClick="@command('exportarExcel')"/>
+        </div>
+
+        <div sclass="est-kpi-row">
+            <div sclass="est-kpi est-kpi-ventas">
+                <label sclass="est-kpi-label" value="Transferencia"/>
+                <label sclass="est-kpi-value" value="@load(vm.totalTransferenciaTexto)"/>
+            </div>
+            <div sclass="est-kpi est-kpi-compras">
+                <label sclass="est-kpi-label" value="Efectivo"/>
+                <label sclass="est-kpi-value" value="@load(vm.totalEfectivoTexto)"/>
+            </div>
+            <div sclass="est-kpi est-kpi-util">
+                <label sclass="est-kpi-label" value="Total recaudado"/>
+                <label sclass="est-kpi-value" value="@load(vm.totalRecaudadoTexto)"/>
+                <label sclass="est-kpi-meta" value="@load(vm.totalDocumentosTexto)"/>
+            </div>
+        </div>
+
+        <div class="cont_body">
+            <listbox model="@load(vm.listaDias)" mold="paging" pageSize="31">
+                <listhead>
+                    <listheader width="20%" label="Fecha"/>
+                    <listheader width="22%" label="Transferencia"/>
+                    <listheader width="22%" label="Efectivo"/>
+                    <listheader width="22%" label="Total del día"/>
+                    <listheader width="14%" label="Documentos"/>
+                </listhead>
+                <template name="model">
+                    <listitem>
+                        <listcell zclass="mycss-listcell" style="font-size:12px;background:#EBF5FB">
+                            <textbox readonly="true" class="form-control form-control-sm"
+                                     style="font-size:12px;background:#EBF5FB"
+                                     value="@bind(each.fechaTexto)" width="100%"/>
+                        </listcell>
+                        <listcell zclass="mycss-listcell" style="font-size:12px;background:#EBF5FB">
+                            <decimalbox readonly="true" format="#,##0.00" class="form-control form-control-sm"
+                                        style="font-size:12px;background:#EBF5FB"
+                                        value="@bind(each.transferencia)" width="100%"/>
+                        </listcell>
+                        <listcell zclass="mycss-listcell" style="font-size:12px;background:#EBF5FB">
+                            <decimalbox readonly="true" format="#,##0.00" class="form-control form-control-sm"
+                                        style="font-size:12px;background:#EBF5FB"
+                                        value="@bind(each.efectivo)" width="100%"/>
+                        </listcell>
+                        <listcell zclass="mycss-listcell" style="font-size:12px;background:#EBF5FB">
+                            <decimalbox readonly="true" format="#,##0.00" class="form-control form-control-sm"
+                                        style="font-size:12px;background:#EBF5FB"
+                                        value="@bind(each.total)" width="100%"/>
+                        </listcell>
+                        <listcell zclass="mycss-listcell" style="font-size:12px;background:#EBF5FB">
+                            <intbox readonly="true" class="form-control form-control-sm"
+                                    style="font-size:12px;background:#EBF5FB"
+                                    value="@bind(each.documentos)" width="100%"/>
+                        </listcell>
+                    </listitem>
+                </template>
+            </listbox>
+        </div>
+    </div>
+</zk>

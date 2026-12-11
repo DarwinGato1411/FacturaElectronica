@@ -225,7 +225,7 @@ public class ServicioFactura {
             em = HelperPersistencia.getEMF();
             em.getTransaction().begin();
             Query query = em.createNamedQuery("Factura.findAll", Factura.class);
-//           query.setParameter("codigoUsuario", factura);
+            query.setMaxResults(400);
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -262,6 +262,32 @@ public class ServicioFactura {
         }
 
         return facturas;
+    }
+
+    public Factura findByFacNumero(Integer numero) {
+        if (numero == null) {
+            return null;
+        }
+        EntityManager local = null;
+        try {
+            local = HelperPersistencia.getEMF();
+            local.getTransaction().begin();
+            Query query = local.createNamedQuery("Factura.findByFacNumero", Factura.class);
+            query.setParameter("facNumero", numero);
+            query.setMaxResults(1);
+            List<Factura> lista = query.getResultList();
+            local.getTransaction().commit();
+            if (lista != null && !lista.isEmpty()) {
+                return lista.get(0);
+            }
+        } catch (Exception e) {
+            System.out.println("Error findByFacNumero " + e.getMessage());
+        } finally {
+            if (local != null) {
+                local.close();
+            }
+        }
+        return null;
     }
 
     public Factura FindUltimaProforma() {
@@ -490,7 +516,7 @@ public class ServicioFactura {
             em = HelperPersistencia.getEMF();
             em.getTransaction().begin();
             Query query = em.createQuery("SELECT f FROM Factura f WHERE  f.facEstado=:facEstado AND f.facNumero > 0 AND f.facTipo='FACT' ORDER BY f.facNumero DESC");
-//            query.setMaxResults(2);
+            query.setMaxResults(400);
             query.setParameter("facEstado", estado);
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();
@@ -516,9 +542,9 @@ public class ServicioFactura {
                 query = em.createQuery("SELECT f FROM Factura f WHERE  f.facEstado=:facEstado AND f.facTipo='FACT'");
                 query.setParameter("facEstado", estado);
             } else {
-                query = em.createQuery("SELECT f FROM Factura f");
-                query.setMaxResults(2000);
+                query = em.createQuery("SELECT f FROM Factura f WHERE f.facTipo='FACT' ORDER BY f.facNumero DESC");
             }
+            query.setMaxResults(400);
 
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();
@@ -539,7 +565,7 @@ public class ServicioFactura {
             em = HelperPersistencia.getEMF();
             em.getTransaction().begin();
             Query query = em.createQuery("SELECT f FROM Factura f WHERE  f.facEstado=:facEstado AND f.idCliente=:idCliente AND f.facNumero > 0 AND f.facTipo='FACT' ORDER BY f.facNumero DESC");
-//            query.setMaxResults(2);
+            query.setMaxResults(400);
             query.setParameter("facEstado", estado);
             query.setParameter("idCliente", cliente);
             listaFacturas = (List<Factura>) query.getResultList();
@@ -653,7 +679,7 @@ public class ServicioFactura {
                 query.setParameter("fin", fechaFin);
             }
 
-//            query.setMaxResults(400);
+//            query.setMaxResults(800);
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -689,16 +715,22 @@ public class ServicioFactura {
     }
 
     public List<Factura> findBetweenPendientesEnviarSRI(Date inicio, Date fin) {
+        return findBetweenPendientesEnviarSRI(inicio, fin, 400);
+    }
+
+    public List<Factura> findBetweenPendientesEnviarSRI(Date inicio, Date fin, int max) {
 
         List<Factura> listaFacturas = new ArrayList<Factura>();
         try {
             //Connection connection = em.unwrap(Connection.class);
             em = HelperPersistencia.getEMF();
             em.getTransaction().begin();
-            Query query = em.createQuery("SELECT a FROM Factura a WHERE a.facFecha BETWEEN :inicio AND :fin AND (a.estadosri='PENDIENTE' OR a.mensajesri='CLAVE DE ACCESO EN PROCESAMIENTO') AND a.facTipo='FACT' ORDER BY a.facFecha DESC");
-            query.setParameter("inicio", inicio);
-            query.setParameter("fin", fin);
-            query.setMaxResults(400);
+            Query query = em.createQuery("SELECT a FROM Factura a WHERE a.facFecha BETWEEN :inicio AND :fin AND a.facTipo='FACT'"
+                    + " AND (a.estadosri IS NULL OR UPPER(TRIM(a.estadosri)) <> 'AUTORIZADO')"
+                    + " ORDER BY a.facFecha DESC");
+            query.setParameter("inicio", recuperarFecha(inicio, "inicio"));
+            query.setParameter("fin", recuperarFecha(fin, "fin"));
+            query.setMaxResults(max);
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -711,16 +743,24 @@ public class ServicioFactura {
     }
 
     public List<Factura> findBetweenDevueltaPorReenviarSRI(Date inicio, Date fin) {
+        return findBetweenDevueltaPorReenviarSRI(inicio, fin, 400);
+    }
+
+    public List<Factura> findBetweenDevueltaPorReenviarSRI(Date inicio, Date fin, int max) {
 
         List<Factura> listaFacturas = new ArrayList<Factura>();
         try {
             //Connection connection = em.unwrap(Connection.class);
             em = HelperPersistencia.getEMF();
             em.getTransaction().begin();
-            Query query = em.createQuery("SELECT a FROM Factura a WHERE a.facFecha BETWEEN :inicio AND :fin AND a.estadosri='DEVUELTA' AND a.mensajesri='CLAVE ACCESO REGISTRADA' AND a.facTipo='FACT' ORDER BY a.facFecha DESC");
+            Query query = em.createQuery("SELECT a FROM Factura a WHERE a.facFecha BETWEEN :inicio AND :fin AND a.facTipo='FACT'"
+                    + " AND UPPER(TRIM(a.estadosri)) = 'DEVUELTA'"
+                    + " AND a.mensajesri='CLAVE ACCESO REGISTRADA'"
+                    + " AND (a.estadosri IS NULL OR UPPER(TRIM(a.estadosri)) <> 'AUTORIZADO')"
+                    + " ORDER BY a.facFecha DESC");
             query.setParameter("inicio", inicio);
             query.setParameter("fin", fin);
-            query.setMaxResults(400);
+            query.setMaxResults(max);
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -739,7 +779,11 @@ public class ServicioFactura {
             //Connection connection = em.unwrap(Connection.class);
             em = HelperPersistencia.getEMF();
             em.getTransaction().begin();
-            Query query = em.createQuery("SELECT a FROM Factura a WHERE a.facFecha BETWEEN :inicio AND :fin AND a.estadosri<>'ANULADO' AND a.estadosri<>'PENDIENTE' AND a.mensajesri<>'CLAVE ACCESO REGISTRADA' AND a.facTipo='FACT' ORDER BY a.facFecha DESC");
+            Query query = em.createQuery("SELECT a FROM Factura a WHERE a.facFecha BETWEEN :inicio AND :fin AND a.facTipo='FACT'"
+                    + " AND a.estadosri<>'ANULADO' AND a.estadosri<>'PENDIENTE'"
+                    + " AND (a.estadosri IS NULL OR UPPER(TRIM(a.estadosri)) <> 'AUTORIZADO')"
+                    + " AND (a.mensajesri IS NULL OR a.mensajesri<>'CLAVE ACCESO REGISTRADA')"
+                    + " ORDER BY a.facFecha DESC");
             query.setParameter("inicio", inicio);
             query.setParameter("fin", fin);
             query.setMaxResults(400);
@@ -989,7 +1033,7 @@ public class ServicioFactura {
                 query.setParameter("fin", fechaFin);
             }
 
-//            query.setMaxResults(400);
+            query.setMaxResults(400);
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -1115,8 +1159,8 @@ public class ServicioFactura {
                 query.setParameter("facEstado", estado);
             } else {
                 query = em.createQuery("SELECT f FROM Factura f  WHERE  f.facTipo='NTV'");
-                query.setMaxResults(2000);
             }
+            query.setMaxResults(400);
 
             listaFacturas = (List<Factura>) query.getResultList();
             em.getTransaction().commit();

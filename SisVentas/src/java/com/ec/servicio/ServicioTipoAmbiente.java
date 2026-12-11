@@ -17,7 +17,16 @@ import javax.persistence.Query;
  */
 public class ServicioTipoAmbiente {
 
+    private static volatile Tipoambiente cacheActivo;
+    private static volatile long cacheHasta;
+    private static final long CACHE_MS = 60000L;
+
     private EntityManager em;
+
+    private static void invalidarCache() {
+        cacheActivo = null;
+        cacheHasta = 0L;
+    }
 
     public EntityManager getEm() {
         return em;
@@ -34,6 +43,7 @@ public class ServicioTipoAmbiente {
             em.getTransaction().begin();
             em.persist(tipoambiente);
             em.getTransaction().commit();
+            invalidarCache();
         } catch (Exception e) {
             if (em != null) {
                 em.getTransaction().rollback();
@@ -52,6 +62,7 @@ public class ServicioTipoAmbiente {
             em.getTransaction().begin();
             em.remove(em.merge(tipoambiente));
             em.getTransaction().commit();
+            invalidarCache();
 
         } catch (Exception e) {
             if (em != null) {
@@ -71,6 +82,7 @@ public class ServicioTipoAmbiente {
             em.getTransaction().begin();
             em.merge(tipoambiente);
             em.getTransaction().commit();
+            invalidarCache();
         } catch (Exception e) {
             if (em != null) {
                 em.getTransaction().rollback();
@@ -83,6 +95,11 @@ public class ServicioTipoAmbiente {
     }
 
     public Tipoambiente FindALlTipoambiente() {
+        long ahora = System.currentTimeMillis();
+        Tipoambiente cached = cacheActivo;
+        if (cached != null && ahora < cacheHasta) {
+            return cached;
+        }
 
         List<Tipoambiente> listaTipoambientes = new ArrayList<Tipoambiente>();
         Tipoambiente tipoambiente = null;
@@ -97,6 +114,8 @@ public class ServicioTipoAmbiente {
                 tipoambiente = listaTipoambientes.get(0);
             }
             em.getTransaction().commit();
+            cacheActivo = tipoambiente;
+            cacheHasta = System.currentTimeMillis() + CACHE_MS;
         } catch (Exception e) {
             System.out.println("Error en lsa consulta tipoambiente");
         } finally {

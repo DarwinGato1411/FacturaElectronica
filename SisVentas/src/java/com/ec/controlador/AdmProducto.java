@@ -124,11 +124,10 @@ public class AdmProducto {
     private void findLikeNombre() {
         listaProducto = servicioProducto.findLikeProdNombre(buscarNombre);
     }
-    
-      private void findLikeTodo() {
+
+    private void findLikeTodo() {
         listaProducto = servicioProducto.FindALlProducto();
     }
-
 
     private void findLikeProdCodigo() {
         listaProducto = servicioProducto.findLikeProdCodigo(buscarCodigo);
@@ -225,6 +224,7 @@ public class AdmProducto {
         findLikeNombre();
         getProductosModel();
     }
+
     @Command
     @NotifyChange({"listaProductosModel", "buscarNombre"})
     public void listarTodo() {
@@ -708,7 +708,7 @@ public class AdmProducto {
                 c0.setCellValue(new HSSFRichTextString(item.getProdNombre()));
 
                 HSSFCell c1 = r.createCell(i++);
-                    c1.setCellValue(new HSSFRichTextString(item.getPordCostoCompra() != null ? item.getPordCostoCompra().toString() : "0"));
+                c1.setCellValue(new HSSFRichTextString(item.getPordCostoCompra() != null ? item.getPordCostoCompra().toString() : "0"));
 
                 HSSFCell c11 = r.createCell(i++);
                 c11.setCellValue(new HSSFRichTextString(item.getPordCostoVentaFinal() != null ? item.getPordCostoVentaFinal().toString() : ""));
@@ -863,13 +863,17 @@ public class AdmProducto {
 
                             if (selected.getProdGrabaIva()) {
                                 BigDecimal precioIva = BigDecimal.valueOf(Double.valueOf(String.valueOf(row.getCell(2))));
-                                BigDecimal precioCompra = precioIva.divide(BigDecimal.valueOf(1.12), 4, RoundingMode.FLOOR);
+                                BigDecimal precioCompra = precioIva.divide(BigDecimal.valueOf(1.15), 4, RoundingMode.FLOOR);
                                 selected.setPordCostoCompra(precioCompra);
-                                prod.setProdIva(BigDecimal.valueOf(12));
+                                prod.setProdIva(BigDecimal.valueOf(15));
+                                prod.setProdCodigoIva(4);
+                                prod.setProdPorcentajeIva(15);
 //                                    prod.setpro
                             } else {
                                 selected.setPordCostoCompra(BigDecimal.valueOf(Double.valueOf(String.valueOf(row.getCell(2)))));
                                 prod.setProdIva(BigDecimal.valueOf(0));
+                                prod.setProdCodigoIva(0);
+                                prod.setProdPorcentajeIva(0);
                             }
 
                         } else {

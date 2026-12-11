@@ -1,0 +1,547 @@
+.sri_page {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 12px 16px 24px !important;
+    margin: 0 !important;
+    background: #eef2f6;
+    overflow-x: hidden !important;
+}
+
+.sri_tab,
+.sri_tab.z-tabpanel,
+.sri_tab .z-tabpanel-content,
+.sri_tab .z-tabpanel-cnt {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+.sri_tab .sri_page {
+    padding: 0 0 12px !important;
+    background: transparent !important;
+}
+
+.sri_toolbar,
+.sri_page .sri_toolbar {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8ee;
+    border-radius: 8px;
+    padding: 8px 14px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 1px 3px rgba(18, 37, 54, 0.06);
+}
+
+.sri_card {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 14px;
+    align-items: start;
+    background: #ffffff;
+    border: 1px solid #e2e8ee;
+    border-radius: 8px;
+    padding: 14px 16px 12px;
+    box-shadow: 0 1px 3px rgba(18, 37, 54, 0.06);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.sri_row {
+    display: contents;
+}
+
+@media (max-width: 700px) {
+    .sri_card,
+    .sri_checks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.sri_field {
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.sri_file_row {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.sri_toolbar .sri_toolbar_spacer {
+    flex: 1 1 auto;
+    min-width: 8px;
+}
+
+.sri_toolbar .sri_toolbar_title,
+.sri_toolbar .z-label {
+    color: #122536 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+}
+
+.sri_toolbar .btn_fact,
+.sri_toolbar .z-button {
+    height: 32px !important;
+    padding: 0 14px !important;
+    background: #122536 !important;
+    color: #ffffff !important;
+    border: 0 none !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+}
+
+.sri_toolbar .btn_fact:hover,
+.sri_toolbar .z-button:hover {
+    background: #0e1c28 !important;
+    opacity: 0.95;
+}
+
+.sri_label,
+.sri_field > .z-label {
+    display: block !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #333333 !important;
+    margin: 0 0 4px 0 !important;
+    line-height: 16px !important;
+    min-height: 32px;
+    max-height: 32px;
+    overflow: hidden;
+}
+
+.sri_page table.z-textbox,
+.sri_page table.z-combobox,
+.sri_page table.z-decimalbox {
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border: 0 none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-spacing: 0 !important;
+}
+
+.sri_page input.z-textbox,
+.sri_page input.z-decimalbox,
+.sri_page .form-control,
+.sri_page .z-combobox-input,
+.sri_page table.z-textbox input,
+.sri_page table.z-combobox input {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    line-height: 30px !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+    border: 1px solid #d0d7de !important;
+    border-radius: 4px !important;
+    font-size: 12px !important;
+    color: #333333 !important;
+    background: #ffffff !important;
+}
+
+.sri_page .z-textbox:focus,
+.sri_page .form-control:focus,
+.sri_page input:focus,
+.sri_page .z-combobox-input:focus {
+    border-color: #2b6b9e !important;
+    outline: none !important;
+}
+
+.sri_page table.z-combobox,
+.sri_page table.z-textbox {
+    width: 100% !important;
+    border: 0 none !important;
+    background: transparent !important;
+}
+
+.sri_file.z-hlayout,
+.sri_page .sri_file,
+.sri_file_row {
+    width: 100% !important;
+    margin: 0 !important;
+    border-spacing: 0 !important;
+}
+
+.sri_file_row .z-textbox,
+.sri_file_row table.z-textbox,
+.sri_file_row input.z-textbox {
+    width: 100% !important;
+    padding-right: 36px !important;
+}
+
+.sri_file_row .z-image,
+.sri_file_row img,
+.sri_file .z-image,
+.sri_file img,
+.sri_file_btn,
+.sri_file .sri_file_btn.z-button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    padding: 6px !important;
+    box-sizing: border-box !important;
+    cursor: pointer;
+    background: #122536 !important;
+    color: #ffffff !important;
+    border: 0 none !important;
+    border-radius: 4px;
+}
+
+.sri_radios,
+.sri_radios.z-radiogroup,
+.sri_page .sri_radios table {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px 10px;
+    padding: 0 !important;
+    min-height: 32px;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.sri_field .z-checkbox {
+    min-height: 32px;
+    display: flex !important;
+    align-items: center;
+}
+
+.sri_radios .z-radio,
+.sri_radios .z-radio-cnt,
+.sri_radios label {
+    font-size: 12px !important;
+    color: #333333;
+    margin-right: 0 !important;
+    white-space: normal !important;
+    word-break: break-word;
+}
+
+.sri_checks {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    gap: 8px 16px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #e6edf2;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.sri_field .z-checkbox,
+.sri_field .z-checkbox-cnt {
+    white-space: normal !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+}
+
+.sri_page .z-checkbox,
+.sri_page .z-checkbox-cnt,
+.sri_page .sri_checks .z-checkbox {
+    font-size: 12px !important;
+    color: #333333 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+}
+
+.prod_page,
+.cat_page {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 12px 16px 20px !important;
+    background: #eef2f6;
+}
+
+.prod_toolbar,
+.cat_toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8ee;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(18, 37, 54, 0.06);
+}
+
+.prod_toolbar_title,
+.cat_toolbar_title,
+.prod_toolbar .prod_toolbar_title.z-label,
+.cat_toolbar .cat_toolbar_title.z-label {
+    color: #122536 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    margin-right: 6px;
+}
+
+.prod_toolbar .btn_fact,
+.prod_toolbar .z-button,
+.prod_toolbar button.z-button,
+.cat_toolbar .btn_fact,
+.cat_toolbar .z-button,
+.cat_toolbar button.z-button {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 12px !important;
+    background: #122536 !important;
+    color: #ffffff !important;
+    border: 0 none !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+}
+
+.cat_toolbar .z-datebox,
+.cat_toolbar table.z-datebox {
+    width: 132px !important;
+}
+
+.prod_toolbar .btn_fact:hover,
+.prod_toolbar .z-button:hover,
+.cat_toolbar .btn_fact:hover,
+.cat_toolbar .z-button:hover {
+    background: #245a86 !important;
+    opacity: 0.95;
+}
+
+.prod_toolbar .btn_fact::before,
+.cat_toolbar .btn_fact::before {
+    font-size: 13px;
+    margin-right: 0.4em;
+}
+
+.prod_qty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.prod_qty span,
+.prod_qty .z-label {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #333333 !important;
+}
+
+.prod_qty input,
+.prod_qty .z-intbox,
+.prod_qty .prod_qty_input {
+    width: 56px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    line-height: 30px !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+    border: 1px solid #d0d7de !important;
+    border-radius: 4px !important;
+    font-size: 12px !important;
+    color: #333333 !important;
+    background: #ffffff !important;
+}
+
+.prod_page .cont_body,
+.cat_page .cont_body {
+    background: #ffffff;
+    border: 1px solid #e2e8ee;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 1px 3px rgba(18, 37, 54, 0.06);
+}
+
+.cat_field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cat_field > span,
+.cat_field .z-label {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #333333 !important;
+    white-space: nowrap;
+}
+
+.cat_toolbar .z-combobox,
+.cat_toolbar .z-datebox,
+.cat_toolbar .z-textbox,
+.cat_toolbar .z-decimalbox,
+.cat_toolbar input.z-combobox-inp,
+.cat_toolbar input.z-datebox-inp,
+.cat_toolbar input.z-textbox,
+.cat_toolbar input.z-decimalbox {
+    height: 32px !important;
+    min-height: 32px !important;
+    box-sizing: border-box !important;
+}
+
+.cat_toolbar .cat_search {
+    width: 220px;
+}
+
+.cat_toolbar .pf_search,
+.cat_toolbar .pf_search.z-textbox {
+    width: min(420px, 100%) !important;
+    flex: 1 1 280px;
+    max-width: 420px;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    border: 1px solid #d0d7de !important;
+    border-radius: 6px !important;
+}
+
+.cat_toolbar .z-radio,
+.cat_toolbar .z-radiogroup,
+.cat_toolbar .sri_radios {
+    font-size: 12px !important;
+    color: #333333;
+}
+
+.sri_hint,
+.sri_hint.z-label {
+    display: block;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    color: #5b6b7a !important;
+    margin-top: 4px;
+}
+
+.sri_hint_bar {
+    margin-bottom: 12px;
+}
+
+.sri_hint_bar .z-label {
+    display: block;
+    font-size: 13px !important;
+    color: #122536 !important;
+}
+
+.sri_login_card {
+    border: 2px solid #2b6b9e !important;
+    margin-bottom: 16px !important;
+    padding: 16px 18px 18px !important;
+}
+
+.sri_login_title,
+.sri_login_title.z-label {
+    display: block !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #122536 !important;
+    margin-bottom: 6px !important;
+}
+
+.sri_login_card .sri_hint,
+.sri_login_card .sri_hint.z-label {
+    margin-bottom: 12px !important;
+}
+
+.sri_row_actions {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+}
+
+.sri_page .sri_mini.z-button,
+.sri_page button.sri_mini {
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 8px !important;
+    background: #2b6b9e !important;
+    color: #ffffff !important;
+    border: 0 none !important;
+    border-radius: 4px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+}
+
+.sri_page .sri_mini.z-button:hover {
+    background: #245a86 !important;
+}
+
+.cv_kpis {
+    margin-bottom: 12px;
+}
+
+.cv_grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+    .cv_grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.cv_panel {
+    background: #ffffff;
+    border: 1px solid #e2e8ee;
+    border-radius: 8px;
+    padding: 8px;
+    box-shadow: 0 1px 3px rgba(18, 37, 54, 0.06);
+    min-width: 0;
+}
+
+.cv_panel_title,
+.cv_panel_title.z-label {
+    display: block;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #122536 !important;
+    margin: 4px 8px 8px;
+}
+
+.est-kpi .cv_kpi_val,
+.est-kpi .cv_kpi_val.z-decimalbox,
+.est-kpi input.cv_kpi_val {
+    border: 0 none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #122536 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    text-align: left !important;
+}

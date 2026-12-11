@@ -15,7 +15,6 @@ import com.ec.untilitario.ArchivoUtils;
 import com.ec.untilitario.AutorizarDocumentos;
 import com.ec.untilitario.MailerClass;
 import com.ec.untilitario.XAdESBESSignature;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
@@ -436,20 +435,20 @@ public class ListaGuia {
                         }
 
                     }
-                } catch (RespuestaAutorizacionException ex) {
+                } catch (Exception ex) {
                     Logger.getLogger(ListaGuia.class.getName()).log(Level.SEVERE, null, ex);
                 }
             } else {
-                String smsInfo = resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getInformacionAdicional();
+                String smsInfo = AutorizarDocumentos.mensajesRecepcion(resSolicitud);
                 ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
                 valor.setEstadosri(resSolicitud.getEstado());
-                valor.setMensajesri(resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje());
-
+                valor.setMensajesri(smsInfo);
                 servicioGuia.modificar(valor);
             }
         } else {
 
-            valor.setMensajesri(resSolicitud.getEstado());
+            valor.setMensajesri(resSolicitud != null && resSolicitud.getEstado() != null
+                    ? resSolicitud.getEstado() : AutorizarDocumentos.mensajesRecepcion(resSolicitud));
             servicioGuia.modificar(valor);
         }
 
@@ -613,7 +612,7 @@ public class ListaGuia {
 
             }
             consultarFacturaFecha();
-        } catch (RespuestaAutorizacionException ex) {
+        } catch (Exception ex) {
             Logger.getLogger(ListaGuia.class.getName()).log(Level.SEVERE, null, ex);
         }
 

@@ -1,64 +1,47 @@
 <?init class="com.ec.seguridad.Autentificador"?>
-<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>  
+<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/theme.css?v23"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
-<?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v11"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 
-<div apply="org.zkoss.bind.BindComposer" 
-     viewModel="@id('vm') @init('com.ec.controlador.AdmProducto')"  width="100%">
-    <div class="container_headers" style="margin-bottom:1em">
-
-        <div 
-            class="fa-solid fa-plus-circle fa-2x icon"
-            onClick="@command('nuevoCliente')"
-            tooltiptext="Nuevo producto"
-        >
-            <span>Nuevo producto </span>
-        </div>
-       
-        <div 
-            class="fa-solid fa-list-check fa-2x icon"
-            onClick="@command('inicializarKardex')"
-            tooltiptext="Iniciar inventario de productos anteriores"
-        >
-            <span>Iniciar inventario </span>
-        </div>
-        <div 
-            class="fa-solid fa-barcode fa-2x icon"
-            onClick="@command('crearCodigoBarras')"
-            tooltiptext="Generar codigos de barras"
-        >
-            <span>Crear codigos de barras</span>
-        </div>
-        <div 
-            class="fa-solid fa-file-excel fa-2x icon"
-            onClick="@command('exportListboxToExcelTodo')"
-            tooltiptext="Descargar todos los productos"
-        >
-            <span>Exportar</span>
-        </div>
-        <div class="wrapper_input_head">
-            <span>Cant. cod barras</span>
-            <intbox 
-                value="@bind(vm.cantidadCodBar)" 
-                placeholder="Cantidad"
-                class="input_head"
-                tooltiptext="Cantidad de veces que imprimira cada codigo de barras"
-            />
-        </div>
-        <div 
-            class="fa-solid fa-file-excel fa-2x icon"
-            onClick="@command('cargarProducto')"
-            tooltiptext="Cargar productos" >
-            <span>Cargar producto</span>
-        </div>
-        
-            <div 
-            class="fa-solid fa-magnifying-glass fa-2x icon"
-            onClick="@command('listarTodo')"
-            tooltiptext="Listar productos" >
-            <span>Listar todo</span>
+<div apply="org.zkoss.bind.BindComposer"
+     viewModel="@id('vm') @init('com.ec.controlador.AdmProducto')"
+     class="prod_page" width="100%">
+    <div class="prod_toolbar">
+        <label class="prod_toolbar_title" value="Productos"/>
+        <button class="fa-solid fa-plus btn_fact btn_primary"
+                onClick="@command('nuevoCliente')"
+                tooltiptext="Nuevo producto"
+                label="Nuevo producto"/>
+        <button class="fa-solid fa-list-check btn_fact btn_primary"
+                onClick="@command('inicializarKardex')"
+                tooltiptext="Iniciar inventario de productos anteriores"
+                label="Iniciar inventario"/>
+        <button class="fa-solid fa-barcode btn_fact btn_primary"
+                onClick="@command('crearCodigoBarras')"
+                tooltiptext="Generar codigos de barras"
+                label="Crear códigos de barras"/>
+        <button class="fa-solid fa-file-excel btn_fact btn_primary"
+                onClick="@command('exportListboxToExcelTodo')"
+                tooltiptext="Descargar todos los productos"
+                label="Exportar"/>
+        <button class="fa-solid fa-file-arrow-up btn_fact btn_primary"
+                onClick="@command('cargarProducto')"
+                tooltiptext="Cargar productos"
+                label="Cargar producto"/>
+        <button class="fa-solid fa-magnifying-glass btn_fact btn_primary"
+                onClick="@command('listarTodo')"
+                tooltiptext="Listar productos"
+                label="Listar todo"/>
+        <div class="prod_qty">
+            <span>Cant. cód. barras</span>
+            <intbox value="@bind(vm.cantidadCodBar)"
+                    placeholder="1"
+                    class="prod_qty_input"
+                    tooltiptext="Cantidad de veces que imprimira cada codigo de barras"/>
         </div>
     </div>
 

@@ -1,18 +1,17 @@
 <?init class="com.ec.seguridad.Autentificador"?>
-<div apply="org.zkoss.bind.BindComposer" 
-     viewModel="@id('vm') @init('com.ec.controlador.AdmProveedor')" width="100%" >
-     <div class="container-fluid">
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-1 col-lg-1 form-group " align="start"  >
-                            <image  src="/iconos/nuevo_pro-24.png"
-                                    class="btn btn btn-secondary btn-sm "
-                                    onClick="@command('nuevoProvedor')"
-                                    tooltiptext="Nuevo proveedor"/>
-                    
-                        </div>
-                        
-                    </div>
-                </div> 
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v11"?>
+<div apply="org.zkoss.bind.BindComposer"
+     viewModel="@id('vm') @init('com.ec.controlador.AdmProveedor')"
+     class="cat_page" width="100%">
+    <div class="cat_toolbar">
+        <label class="cat_toolbar_title" value="Proveedores"/>
+        <button class="fa-solid fa-plus btn_fact btn_primary"
+                onClick="@command('nuevoProvedor')"
+                tooltiptext="Nuevo proveedor"
+                label="Nuevo proveedor"/>
+    </div>
+    <div class="cont_body">
+        <div class="cont_body_item">
     <listbox  width="100%" model="@load(vm.listaProveedores)" mold="paging" pageSize="15"
               nonselectableTags="*">
         <custom-attributes org.zkoss.zul.listbox.rod="true"/>
@@ -99,5 +98,7 @@
                 </listcell>
             </listitem>
         </template>
-    </listbox>       
+    </listbox>
+        </div>
+    </div>
 </div>

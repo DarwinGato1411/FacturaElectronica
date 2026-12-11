@@ -3,6 +3,7 @@
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v28"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 <?script src="/js/icon.js"?>
 
@@ -11,10 +12,11 @@
 <?link rel="icon" type="image/x-icon" href="/iconos/deckxel.ico"?>
 
 
-<zk  contentStyle="overflow:auto" with="100%" >
-    <hbox self="@define(content)" apply="org.zkoss.bind.BindComposer" 
-          viewModel="@id('vm') @init('com.ec.controlador.AdministrarVenta')" width="100%">
-        <tabbox id="tboxPrincipal"  width="100%">
+<zk  contentStyle="overflow:auto" width="100%" >
+    <div self="@define(content)" apply="org.zkoss.bind.BindComposer" 
+          viewModel="@id('vm') @init('com.ec.controlador.AdministrarVenta')" width="100%"
+          style="max-width:100%;overflow-x:hidden;box-sizing:border-box;">
+        <tabbox id="tboxPrincipal"  width="100%" style="max-width:100%;">
             <tabs >
                 <tab label="Clientes" sclass="menutabs" /> 
                 <tab label="Productos" sclass="menutabs" /> 
@@ -32,26 +34,19 @@
             
             <tabpanels >
                 
-                <tabpanel  height="98%" width="99%"  > 
-
-                <div class="container_headers" style="margin-bottom:1em">
-                    <div 
-                        class="fa-solid fa-plus-circle fa-2x icon"
-                        onClick="@command('nuevoCliente')"
-                        tooltiptext="Nuevo cliente"
-                    >
-                    <span>Nuevo cliente</span>
-                    </div>
-
-                    <div 
-                        class="fa-solid fa-file-excel fa-2x icon"
-                        onClick="@command('exportListboxToExcel')"
-                        tooltiptext="Descargar productos" >
-                        <span>Exportar</span>
-                    </div>
+                <tabpanel height="100%" width="100%" class="sri_tab">
+                <div class="cat_page" width="100%">
+                <div class="cat_toolbar">
+                    <label class="cat_toolbar_title" value="Clientes"/>
+                    <button class="fa-solid fa-plus btn_fact btn_primary"
+                            onClick="@command('nuevoCliente')"
+                            tooltiptext="Nuevo cliente"
+                            label="Nuevo cliente"/>
+                    <button class="fa-solid fa-file-excel btn_fact btn_primary"
+                            onClick="@command('exportListboxToExcel')"
+                            tooltiptext="Descargar productos"
+                            label="Exportar"/>
                 </div>
-
-
                  <div class="cont_body">
                     <div class="cont_body_item">
                         <listbox model="@load(vm.listaClientesAll)" 
@@ -134,33 +129,27 @@
                                 </template>
                             </listbox>
                         </div>
-                    </div>                   
-                
-
-
-                
+                    </div>
+                </div>
                 </tabpanel>
-                <tabpanel height="100%" hflex="min">
+                <tabpanel height="100%" width="100%" class="sri_tab">
                     <include src="/venta/admproducto.zul"/>  
                 </tabpanel>
-                <tabpanel height="100%" hflex="min">
+                <tabpanel height="100%" width="100%" class="sri_tab">
                     <include src="/compra/admproveedor.zul"/>  
                 </tabpanel>
-                <tabpanel height="100%" hflex="min">
+                <tabpanel height="100%" width="100%" class="sri_tab">
                     <include src="/venta/admconductor.zul"/>  
                 </tabpanel>      
-                <tabpanel height="100%" hflex="min">
-
-                    <div class="container_headers" style="margin-bottom:1em">
-                        <div 
-                            class="fa-solid fa-plus-circle fa-2x icon"
-                            onClick="@command('agregarUsario')"
-                            tooltiptext="Nuevo usuario"
-                        >
-                            <span>Nuevo usuario</span>
-                        </div>
+                <tabpanel height="100%" width="100%" class="sri_tab">
+                    <div class="cat_page" width="100%">
+                    <div class="cat_toolbar">
+                        <label class="cat_toolbar_title" value="Usuarios"/>
+                        <button class="fa-solid fa-plus btn_fact btn_primary"
+                                onClick="@command('agregarUsario')"
+                                tooltiptext="Nuevo usuario"
+                                label="Nuevo usuario"/>
                     </div>
-
                     <div class="cont_body">
                         <div class="cont_body_item">
                             <listbox width="100%" model="@load(vm.listaUsuarios)" nonselectableTags="*"  mold="paging" pageSize="9">
@@ -211,24 +200,22 @@
                             </listbox>
                         </div>
                     </div>
-
-
-
+                    </div>
                 </tabpanel>              
-                <tabpanel height="100%" hflex="min">
+                <tabpanel height="100%" width="100%" class="sri_tab">
                     <include src="/administrar/configuracion.zul"/>  
                 </tabpanel>
-                <tabpanel height="100%" hflex="min">
+                <tabpanel height="100%" width="100%" class="sri_tab">
                     <include src="/administrar/parametrizar.zul"/>  
                 </tabpanel>
-                <tabpanel height="100%" hflex="min">
+                <tabpanel height="100%" width="100%" class="sri_tab">
                     <include src="/administrar/codigoretenciones.zul"/>  
                 </tabpanel> 
 
             </tabpanels>
             
         </tabbox>
-    </hbox>
+    </div>
 
 
 </zk>

@@ -4,12 +4,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@300&family=Poppins&family=Raleway:wght@300&display=swap");
 
 :root {
-    --primary-color: #03aff1;
-    --secondary-color:#0b0d3e;
-    --tertiary-color: #d5ecfb;
+    --primary-color: #2b6b9e;
+    --secondary-color: #122536;
+    --tertiary-color: #e6eef3;
     --background-color: #fff;
-    --success-color: #02d895;
-    --danger-color: #d9534f;
+    --success-color: #1b8c7d;
+    --danger-color: #b54a4a;
 }
 
 body {
@@ -127,7 +127,7 @@ body {
 }
 
 .input_total {
-    color:#0275d8 !important;
+    color: var(--primary-color) !important;
     font-size: 17px !important;
     font-weight: bold !important;
     padding-top: 0px !important;
@@ -137,7 +137,7 @@ body {
     background-color: #e1e1e1 !important;
 }
 .input_cobro {
-    color:#02d895 !important;
+    color:#1b8c7d !important;
     font-size: 17px !important;
     font-weight: bold !important;
     padding-top: 0px !important;
@@ -233,7 +233,7 @@ body {
 }
 
 .btn_danger {
-    background-color: #ff6961;
+    background-color: var(--danger-color);
     color: #fff;
 }
 
@@ -243,7 +243,7 @@ body {
 }
 
 .btn_element {
-    background-color: #84b6f4;
+    background-color: var(--primary-color);
     color: #fff;
 }
 
@@ -389,7 +389,7 @@ body {
     flex-direction: column !important;
     justify-content: center;
     align-items: center;
-    background-color: var(--tertiary-color);
+    background-color: #eee;
     padding: 1em;
     border-radius: 10px;
     margin-top: 10px;
@@ -660,16 +660,65 @@ body {
     color: #fff;
 }
 
+div.z-listbox-header,
+div.z-listbox-header table,
+div.z-listbox-header tr {
+    background: #ffffff !important;
+    box-shadow: none !important;
+}
+
+div.z-listbox-header th.z-auxheader,
+.z-auxheader {
+    background: #ffffff !important;
+    color: #333 !important;
+    border: none !important;
+}
+
 div.z-listbox-header th.z-listheader,
-div.z-listbox-header th.z-auxheader {
-    background: var(--primary-color) !important;
+.z-listheader {
+    background: #03aff1 !important;
     color: #fff !important;
+    border: none !important;
+    border-color: transparent !important;
+}
+
+div.z-listbox-header .z-listhead,
+.encabezado1,
+.encabezado2,
+.encabezadolf {
+    background: #03aff1 !important;
+}
+
+div.z-listbox-header th.z-listheader > div,
+div.z-listbox-header .z-listheader-cnt,
+div.z-listbox-header .z-listheader-content {
+    background: #03aff1 !important;
+    color: #fff !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+div.z-listbox-header th.z-listheader .z-textbox,
+div.z-listbox-header th.z-listheader input,
+div.z-listbox-header th.z-listheader .form-control {
+    background: #ffffff !important;
+    color: #333 !important;
+    width: 100% !important;
+}
+
+.z-listbox-header-bar,
+div.z-listbox-header .z-scrollbar {
+    background: #ffffff !important;
 }
 
 div.z-listfooter-cnt,
 div.z-listcell-cnt,
 div.z-listheader-cnt {
     color: #fff;
+}
+
+div.z-auxheader-cnt {
+    color: #333 !important;
 }
 
 .td-tabla {
@@ -691,14 +740,14 @@ div.z-listheader-cnt {
 
 .encabezado1, .tabla1 {
     display: grid !important;
-    grid-template-columns: 12% 38% 10% 12% 12% 12% 4%;
+    grid-template-columns: 12% 37% 10% 12% 12% 12% 4%;
     align-items: center;
     text-align: left;
 }
 
 .encabezadolf, .tablalf {
     display: grid !important;
-    grid-template-columns: 40px 8% 10% 7% 8% 5% 4% 8% 8% 5% 5% 3% 3% 3% 3% 3% 3% 3% 3% 3% 3%;
+    grid-template-columns: 40px 5% 10% 7% 8% 5% 4% 8% 8% 5% 5% 3% 3% 3% 3% 3% 3% 3% 3% 3% 3% 3%;
 }
 
 .encabezado2, .tabla2 {
@@ -939,11 +988,37 @@ div.z-listheader-cnt {
     }
 
     .factura_header > .fact_row > .wrapper_data1 {
-        width: 40%;
+        width: 38%;
     }
 
     .factura_header > .fact_row > .wrapper_data2 {
-        width: 60%;
+        width: 26%;
+    }
+
+    .factura_header > .fact_row.fact_row_cliente {
+        display: grid !important;
+        grid-template-columns: 1.55fr 0.9fr 0.9fr;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .factura_header > .fact_row.fact_row_cliente > .wrapper_data1,
+    .factura_header > .fact_row.fact_row_cliente > .wrapper_data2,
+    .factura_header > .fact_row.fact_row_cliente > .wrapper_data3 {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .factura_header > .fact_row.fact_row_acciones {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .factura_header > .fact_row.fact_row_acciones > .wrapper_data {
+        width: 100% !important;
+        min-width: 0 !important;
     }
 
     .containerFactura table,
@@ -953,6 +1028,50 @@ div.z-listheader-cnt {
     .containerFactura th,
     .containerFactura {
         display: block;
+    }
+
+    .containerFactura .z-combobox table,
+    .containerFactura .z-datebox table,
+    .containerFactura .z-bandbox table,
+    .containerFactura .z-combobox-pp table,
+    .containerFactura .z-combobox-popup table,
+    .containerFactura .z-datebox-pp table,
+    .containerFactura .z-datebox-popup table {
+        display: table !important;
+    }
+
+    .containerFactura .z-combobox tbody,
+    .containerFactura .z-datebox tbody,
+    .containerFactura .z-combobox-pp tbody,
+    .containerFactura .z-combobox-popup tbody,
+    .containerFactura .z-datebox-pp tbody,
+    .containerFactura .z-datebox-popup tbody {
+        display: table-row-group !important;
+    }
+
+    .containerFactura .z-combobox tr,
+    .containerFactura .z-datebox tr,
+    .containerFactura .z-combobox-pp tr,
+    .containerFactura .z-combobox-popup tr,
+    .containerFactura .z-datebox-pp tr,
+    .containerFactura .z-datebox-popup tr {
+        display: table-row !important;
+    }
+
+    .containerFactura .z-combobox td,
+    .containerFactura .z-datebox td,
+    .containerFactura .z-combobox-pp td,
+    .containerFactura .z-combobox-popup td,
+    .containerFactura .z-datebox-pp td,
+    .containerFactura .z-datebox-popup td {
+        display: table-cell !important;
+    }
+
+    .containerFactura .z-combobox-pp table,
+    .containerFactura .z-combobox-popup table,
+    .containerFactura .z-datebox-pp table,
+    .containerFactura .z-datebox-popup table {
+        display: table !important;
     }
 
     .fact_row1 .inputs {
@@ -1006,7 +1125,7 @@ div.z-listheader-cnt {
 }
 
 .z-menu-inner-m .z-menu-btn, .z-menuitem-inner-m .z-menuitem-btn {
-    color: black;
+    color: #ffffff;
 }
 
 /* Additional enhancements for presentation inside simulation */
@@ -1133,3 +1252,1001 @@ div.z-listheader-cnt {
 div.z-listbox-body .z-listcell {
     padding: 0px;
 }
+
+.factura_header > .fact_row.fact_row_cliente {
+    display: grid !important;
+    grid-template-columns: 1.55fr 0.9fr 0.9fr;
+    align-items: stretch !important;
+    gap: 12px !important;
+}
+
+.fact_row_cliente > .wrapper_data1,
+.fact_row_cliente > .wrapper_data2,
+.fact_row_cliente > .wrapper_data3 {
+    min-width: 0;
+    width: 100% !important;
+}
+
+.wrapper_data1 > .wrapper_input {
+    display: grid !important;
+    grid-template-columns: 72px 1fr;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 32px;
+    height: 32px;
+}
+
+.wrapper_data1 > .wrapper_input > span,
+.wrapper_data1 > .wrapper_input > span .z-label {
+    flex: none;
+    width: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: #122536;
+    white-space: nowrap;
+}
+
+.wrapper_data1 .z-textbox,
+.wrapper_data1 .z-datebox {
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    box-sizing: border-box !important;
+}
+
+.wrapper_data1 .z-datebox {
+    display: flex !important;
+    align-items: stretch !important;
+}
+
+.wrapper_data1 .z-textbox,
+.wrapper_data1 .z-datebox-input {
+    height: 32px !important;
+    min-height: 32px !important;
+    line-height: 30px !important;
+    padding: 0 28px 0 8px !important;
+    margin: 0 !important;
+    border: 1px solid #ccc !important;
+    border-radius: 6px !important;
+    background: #fff !important;
+    box-sizing: border-box !important;
+    font-size: 12px !important;
+}
+
+.wrapper_data1 .z-datebox-input {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    padding-right: 8px !important;
+}
+
+.wrapper_data1 .z-datebox-button {
+    height: 32px !important;
+    min-height: 32px !important;
+}
+
+.factura_header > .fact_row.fact_row_acciones {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px !important;
+    align-items: stretch !important;
+}
+
+.fact_row_acciones > .wrapper_data {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+}
+
+.fact_row_acciones > .wrapper_data > .wrapper_input:not(.wrapper_btn_accion),
+.fact_row_acciones > .wrapper_totales > .wrapper_input:not(:last-child) {
+    display: grid !important;
+    grid-template-columns: 92px minmax(0, 1fr);
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 32px;
+    height: auto;
+    width: 100%;
+}
+
+.fact_row_acciones > .wrapper_data > .wrapper_input:not(.wrapper_btn_accion) > span,
+.fact_row_acciones > .wrapper_data > .wrapper_input:not(.wrapper_btn_accion) > span .z-label,
+.fact_row_acciones > .wrapper_totales > .wrapper_input > span,
+.fact_row_acciones > .wrapper_totales > .wrapper_input > span .z-label {
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fact_row_acciones .z-textbox,
+.fact_row_acciones .z-textbox-real,
+.fact_row_acciones .wrapper_data .input {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    box-sizing: border-box !important;
+    line-height: 30px !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+    border: 1px solid #ccc !important;
+    border-radius: 6px !important;
+    background: #fff !important;
+    font-size: 12px !important;
+}
+
+.fact_row_acciones .z-combobox {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+}
+
+.fact_row_acciones .z-combobox-input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.wrapper_totales {
+    gap: 8px !important;
+    min-width: 0 !important;
+}
+
+.wrapper_totales > .wrapper_input:last-child {
+    display: flex !important;
+    grid-template-columns: none;
+    width: 100% !important;
+}
+
+.wrapper_totales > .wrapper_input:last-child .z-button,
+.wrapper_totales > .wrapper_input:last-child .btn_fact {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 100% !important;
+}
+
+.wrapper_totales .lbl_total,
+.wrapper_totales .lbl_total.z-label {
+    background: transparent !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    line-height: 1.2 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+.wrapper_totales .z-textbox,
+.wrapper_totales .z-textbox-real,
+.wrapper_totales input {
+    text-align: right !important;
+}
+
+.fact_row_acciones > .wrapper_data > .wrapper_input.wrapper_btn_accion,
+.fact_row_acciones > .wrapper_totales > .wrapper_input:last-child {
+    margin-top: auto !important;
+    min-height: 40px;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100%;
+}
+
+.fact_row_acciones .wrapper_btn_accion .z-button,
+.fact_row_acciones .wrapper_btn_accion .btn_fact,
+.fact_row_acciones .wrapper_totales .btn_fact,
+.fact_row_acciones .wrapper_totales .z-button {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    line-height: 38px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fact_row_acciones .btn-warning.z-button,
+.fact_row_acciones .btn-warning {
+    background-color: #f0ad4e !important;
+    border-color: #eea236 !important;
+    color: #fff !important;
+}
+
+.wrapper_data2 {
+    gap: 10px !important;
+    justify-content: flex-start;
+}
+
+.wrapper_data2 > .wrapper_input {
+    align-items: flex-start !important;
+    gap: 8px !important;
+}
+
+.wrapper_data2 > .wrapper_radios {
+    width: 100%;
+}
+
+.wrapper_data2 .radio_group,
+.wrapper_data2 .z-radiogroup {
+    display: flex !important;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+.wrapper_data2 .z-radio,
+.wrapper_data2 .z-radio-content,
+.wrapper_data2 .z-radio-cnt {
+    display: inline-flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    white-space: nowrap;
+    font-size: 12px !important;
+}
+
+.wrapper_data3 {
+    gap: 8px !important;
+}
+
+.wrapper_data3 > .wrapper_input {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.wrapper_data3 > .wrapper_input > span,
+.wrapper_data3 > .wrapper_input > span .z-label {
+    flex: none;
+    width: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: #122536;
+}
+
+.wrapper_data3 .z-combobox,
+.wrapper_data3 .textoFechaDateBox {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+}
+
+.wrapper_data3 .z-combobox-input {
+    width: 100% !important;
+}
+
+.z-combobox-popup,
+.z-combobox-pp {
+    background-color: #ffffff !important;
+    background-image: none !important;
+}
+
+.z-combobox-popup .z-comboitem,
+.z-combobox-pp .z-comboitem,
+.z-combobox-popup .z-comboitem-content,
+.z-combobox-pp .z-comboitem-content,
+.z-combobox-popup .z-comboitem-text,
+.z-combobox-pp .z-comboitem-text {
+    background-color: #ffffff !important;
+    background-image: none !important;
+}
+
+.z-combobox-popup .z-comboitem-selected,
+.z-combobox-pp .z-comboitem-selected,
+.z-combobox-popup .z-comboitem-seld,
+.z-combobox-pp .z-comboitem-seld,
+.z-combobox-popup .z-comboitem-over,
+.z-combobox-pp .z-comboitem-over,
+.z-combobox-popup .z-comboitem:hover,
+.z-combobox-pp .z-comboitem:hover {
+    background-color: #e6eef3 !important;
+}
+
+.lista_facturas_toolbar.factura_header {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 8px;
+    overflow: visible !important;
+    position: relative;
+    z-index: 20;
+}
+
+.lista_facturas_toolbar > .fact_row,
+.lista_facturas_toolbar.factura_header {
+    width: 100% !important;
+}
+
+.lista_facturas .factura_body {
+    overflow: visible !important;
+}
+
+.lf_panel {
+    background: #ffffff;
+    border: 1px solid #d7dde5;
+    border-radius: 6px;
+    padding: 6px 8px;
+    box-shadow: 0 1px 2px rgba(11, 13, 62, 0.04);
+    overflow: visible !important;
+}
+
+.lf_toolbar_line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    overflow: visible !important;
+}
+
+.lf_toolbar_line > * {
+    flex: 0 0 auto;
+}
+
+.lf_toolbar_line .lf_field.wrapper_input {
+    display: grid !important;
+    grid-template-columns: auto 132px;
+    align-items: center;
+    column-gap: 6px;
+    position: static !important;
+    overflow: visible !important;
+    width: max-content;
+    max-width: none;
+}
+
+.lf_toolbar_line .lf_field_estado.wrapper_input {
+    grid-template-columns: auto 66px;
+}
+
+.lf_toolbar_line .lf_combo.z-combobox,
+.lf_toolbar_line table.lf_combo {
+    width: 66px !important;
+    min-width: 66px !important;
+    max-width: 66px !important;
+}
+
+.lf_toolbar_line .lf_date.z-datebox,
+.lf_toolbar_line table.lf_date {
+    width: 132px !important;
+    min-width: 132px !important;
+    max-width: 132px !important;
+}
+
+.lf_toolbar_line .lf_field > span,
+.lf_toolbar_line .lf_field > span .z-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #3d4663;
+    white-space: nowrap;
+    display: block !important;
+    width: auto !important;
+    margin: 0;
+}
+
+.containerFactura table.z-datebox,
+.containerFactura table.z-combobox,
+.containerFactura table.z-bandbox,
+.lista_facturas table.z-datebox,
+.lista_facturas table.z-combobox {
+    display: inline-table !important;
+    width: auto !important;
+    max-width: none !important;
+    border: none !important;
+    background: transparent !important;
+    border-collapse: collapse !important;
+}
+
+.containerFactura table.z-datebox > tbody,
+.containerFactura table.z-combobox > tbody,
+.lista_facturas table.z-datebox > tbody,
+.lista_facturas table.z-combobox > tbody {
+    display: table-row-group !important;
+}
+
+.containerFactura table.z-datebox tr,
+.containerFactura table.z-combobox tr,
+.lista_facturas table.z-datebox tr,
+.lista_facturas table.z-combobox tr {
+    display: table-row !important;
+}
+
+.containerFactura table.z-datebox td,
+.containerFactura table.z-combobox td,
+.lista_facturas table.z-datebox td,
+.lista_facturas table.z-combobox td {
+    display: table-cell !important;
+    vertical-align: middle !important;
+    padding: 0 !important;
+    border: none !important;
+}
+
+.lista_facturas .z-datebox table,
+.lista_facturas .z-combobox table,
+.lista_facturas .lf_date table,
+.lista_facturas .lf_combo table {
+    display: table !important;
+    width: 100% !important;
+}
+
+.lista_facturas .z-datebox tbody,
+.lista_facturas .z-combobox tbody {
+    display: table-row-group !important;
+}
+
+.lista_facturas .z-datebox tr,
+.lista_facturas .z-combobox tr {
+    display: table-row !important;
+}
+
+.lista_facturas .z-datebox td,
+.lista_facturas .z-combobox td {
+    display: table-cell !important;
+    vertical-align: middle !important;
+}
+
+.lista_facturas .z-combobox-pp,
+.lista_facturas .z-combobox-popup,
+.lista_facturas .z-datebox-pp,
+.lista_facturas .z-datebox-popup {
+    z-index: 4000 !important;
+}
+
+.lista_facturas .lf_field .z-comboitem,
+.lista_facturas .lf_combo .z-comboitem {
+    display: none !important;
+}
+
+.lista_facturas .z-combobox-pp .z-comboitem,
+.lista_facturas .z-combobox-popup .z-comboitem {
+    display: table-row !important;
+}
+
+.lf_toolbar_line .z-combobox-input,
+.lf_toolbar_line .z-datebox-input,
+.lf_toolbar_line .lf_combo input,
+.lf_toolbar_line .lf_date input {
+    height: 24px !important;
+    min-height: 24px !important;
+    line-height: 22px !important;
+    font-size: 11px !important;
+    padding: 0 6px !important;
+    border: 1px solid #c5ccd6 !important;
+    border-radius: 3px !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+.lf_toolbar_line .z-datebox-button,
+.lf_toolbar_line .z-combobox-button {
+    height: 24px !important;
+    min-height: 24px !important;
+}
+
+.lf_sep {
+    width: 1px;
+    height: 22px;
+    background: #d7dde5;
+    flex: 0 0 1px;
+    margin: 0 2px;
+}
+
+.lista_facturas .lf_btn.btn_fact,
+.lista_facturas .lf_btn.z-button {
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+    border-radius: 3px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    white-space: nowrap;
+}
+
+.lista_facturas .lf_btn_primary {
+    background: #122536 !important;
+    border-color: #122536 !important;
+    color: #ffffff !important;
+}
+
+.lista_facturas .lf_btn_secondary {
+    background: #eef3f8 !important;
+    border-color: #c5d0dc !important;
+    color: #122536 !important;
+}
+
+.lista_facturas .lf_btn_warn.z-button,
+.lista_facturas .lf_btn_warn.btn_fact,
+.lista_facturas .lf_btn_warn {
+    background: #fff4f0 !important;
+    border: 1px solid #e07a5f !important;
+    color: #9a3412 !important;
+}
+
+.lista_facturas .lf_btn_warn:hover {
+    background: #fde8e0 !important;
+}
+
+.lista_facturas .lf_btn.btn_fact::before {
+    margin-right: 0.35em;
+    font-size: 11px;
+}
+
+.lista_facturas .lf_btn_success {
+    background: #122536 !important;
+    border-color: #122536 !important;
+    color: #ffffff !important;
+}
+
+.lista_facturas .lf_btn_primary:hover,
+.lista_facturas .lf_btn_success:hover {
+    background: #161a55 !important;
+}
+
+.lista_facturas .lf_btn_secondary:hover {
+    background: #e6eef3 !important;
+    border-color: #2b6b9e !important;
+}
+
+@media only screen and (min-width: 1070px) {
+    .factura_header.lista_facturas_toolbar {
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+
+    .factura_header.lista_facturas_toolbar > .fact_row {
+        width: 100% !important;
+    }
+}
+
+@media screen and (max-width: 1100px) {
+    .lf_sep {
+        display: none;
+    }
+}
+
+
+.cabezera.compra_cab {
+    grid-template-columns: 1.2fr 0.8fr;
+    grid-gap: 8px;
+    margin-bottom: 10px;
+    align-items: stretch;
+}
+
+.compra_cab .contenerdor-input,
+.compra_cab .contendor-boton {
+    padding: 10px 12px !important;
+    border-radius: 8px;
+    gap: 6px;
+}
+
+.compra_cab .contenerdor-input {
+    grid-template-columns: 1fr 1.25fr;
+    align-items: center;
+}
+
+.compra_cab .compra_field {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+}
+
+.compra_cab .compra_field > span,
+.compra_cab .compra_field > span .z-label,
+.compra_cab .input-contenedor > span,
+.compra_cab .input-contenedor > span .z-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #122536;
+    white-space: nowrap;
+    margin: 0;
+}
+
+.compra_cab .z-textbox,
+.compra_cab .z-datebox,
+.compra_cab .z-decimalbox,
+.compra_cab input {
+    height: 26px !important;
+    min-height: 26px !important;
+    line-height: 24px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+    border: 1px solid #c8c8c8 !important;
+    border-radius: 3px !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+.compra_cab .z-datebox {
+    width: 100% !important;
+}
+
+.compra_cab .input-group {
+    margin: 0 !important;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+
+.compra_cab .input-group .z-textbox {
+    flex: 1 1 auto;
+    width: auto !important;
+}
+
+.compra_cab .btn.btn-warning {
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 6px !important;
+    line-height: 24px !important;
+}
+
+.compra_cab .compra_num_row {
+    display: grid;
+    grid-template-columns: 42px auto 42px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+}
+
+.compra_cab .num_sep {
+    text-align: center;
+    font-weight: 700;
+    color: #122536;
+}
+
+.compra_cab .check .radio_group,
+.compra_cab .check .z-radiogroup {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.compra_cab .contendor-boton {
+    grid-template-columns: 1fr 120px;
+    align-items: center;
+}
+
+.compra_cab .contendor-boton .inputs {
+    gap: 12px;
+}
+
+.compra_cab .inputs .input-contenedor {
+    height: 26px;
+    margin-bottom: 6px;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+}
+
+.compra_cab .contendor-boton .btn_fact {
+    width: 100% !important;
+    height: 32px !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+}
+
+.guia_remision,
+.guia_remision.containerFactura,
+.guia_remision .z-tabbox,
+.guia_remision .z-tabs,
+.guia_remision .z-tabpanels,
+.guia_remision .z-tabpanel,
+.guia_page,
+.guia_page_inner {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+}
+
+.guia_page .factura_header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch;
+    gap: 12px;
+    width: 100% !important;
+    margin-bottom: 12px;
+}
+
+.guia_page .factura_header > .fact_row {
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 10px 16px;
+    background: #ffffff;
+    border: 1px solid #d7dde5;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(11, 13, 62, 0.04);
+    padding: 12px;
+}
+
+.guia_page .factura_header > .fact_row:last-child {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 148px;
+}
+
+.guia_page .factura_header > .fact_row:first-child:after {
+    display: none;
+}
+
+.guia_page .factura_header > .fact_row > .wrapper_data {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.guia_page .fact_row > .wrapper_data > .wrapper_input {
+    display: grid !important;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    width: 100%;
+    min-height: 32px;
+}
+
+.guia_page .fact_row > .wrapper_data > .wrapper_input > span {
+    width: 120px !important;
+    min-width: 120px;
+    margin: 0;
+    line-height: 32px;
+    white-space: nowrap;
+}
+
+.guia_page .fact_row > .wrapper_data > .wrapper_input > .input,
+.guia_page .fact_row > .wrapper_data > .wrapper_input > .z-textbox,
+.guia_page .fact_row > .wrapper_data > .wrapper_input > .z-combobox,
+.guia_page .fact_row > .wrapper_data > .wrapper_input > .z-datebox,
+.guia_page .fact_row > .wrapper_data > .wrapper_input > .radio_group {
+    width: 100% !important;
+    min-width: 0;
+    margin: 0;
+}
+
+.guia_page .wrapper_input {
+    width: 100%;
+}
+
+.guia_page .wrapper_buttons {
+    width: 100% !important;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    margin-top: 0;
+    grid-column: 3;
+}
+
+.guia_page .wrapper_buttons .btn_fact {
+    min-width: 140px;
+}
+
+.guia_page .factura_body.factura_body_content {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100% !important;
+    background: transparent;
+    padding: 0;
+    margin-top: 0;
+    overflow: visible !important;
+}
+
+.guia_page .factura_body_content > .factura_body_item,
+.guia_page .factura_body_content > .guia_panel_izq,
+.guia_page .factura_body_content > .guia_panel_der {
+    flex: none;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #d7dde5;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(11, 13, 62, 0.04);
+    padding: 8px;
+    overflow: hidden;
+}
+
+.guia_page .guia_listbox,
+.guia_page .factura_body_item > .z-listbox,
+.guia_page .z-paging {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+.guia_page div.z-listbox {
+    display: block !important;
+    width: 100% !important;
+}
+
+.guia_page table.z-listbox {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+}
+
+.guia_page div.z-listbox-header,
+.guia_page div.z-listbox-body {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: hidden !important;
+}
+
+.guia_page .z-listbox-header table,
+.guia_page .z-listbox-body table {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-spacing: 0 !important;
+    border-collapse: collapse !important;
+}
+
+.guia_page .z-listbox-header table > tbody,
+.guia_page .z-listbox-body table > tbody,
+.guia_page .z-listbox-header table > thead {
+    display: table-row-group !important;
+}
+
+.guia_page .z-listhead,
+.guia_page .z-listitem,
+.guia_page .z-listbox-header tr,
+.guia_page .z-listbox-body tr {
+    display: table-row !important;
+    margin: 0 !important;
+    height: 24px !important;
+    width: 100% !important;
+}
+
+.guia_page .z-listheader,
+.guia_page .z-listcell,
+.guia_page .z-listbox th,
+.guia_page .z-listbox td {
+    display: table-cell !important;
+    padding: 0 4px !important;
+    margin: 0 !important;
+    height: 24px !important;
+    line-height: 22px !important;
+    vertical-align: middle !important;
+    border-bottom: 0 none !important;
+}
+
+.guia_page .guia_panel_izq .z-listheader:nth-child(1),
+.guia_page .guia_panel_izq .z-listcell:nth-child(1) { width: 22% !important; }
+.guia_page .guia_panel_izq .z-listheader:nth-child(2),
+.guia_page .guia_panel_izq .z-listcell:nth-child(2) { width: 50% !important; }
+.guia_page .guia_panel_izq .z-listheader:nth-child(3),
+.guia_page .guia_panel_izq .z-listcell:nth-child(3) { width: 18% !important; }
+.guia_page .guia_panel_izq .z-listheader:nth-child(4),
+.guia_page .guia_panel_izq .z-listcell:nth-child(4) { width: 10% !important; }
+
+.guia_page .guia_panel_der .z-listheader:nth-child(1),
+.guia_page .guia_panel_der .z-listcell:nth-child(1) { width: 12% !important; }
+.guia_page .guia_panel_der .z-listheader:nth-child(2),
+.guia_page .guia_panel_der .z-listcell:nth-child(2) { width: 18% !important; }
+.guia_page .guia_panel_der .z-listheader:nth-child(3),
+.guia_page .guia_panel_der .z-listcell:nth-child(3) { width: 70% !important; }
+
+.guia_page .z-listcell-cnt,
+.guia_page .z-listcell-content,
+.guia_page .z-listheader-cnt,
+.guia_page .z-listheader-content {
+    padding: 0 4px !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    line-height: 22px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.guia_page .z-listbox .form-control,
+.guia_page .z-listbox .form-control-sm,
+.guia_page .z-listbox .z-label,
+.guia_page .z-listbox .z-textbox,
+.guia_page .z-listbox .z-decimalbox,
+.guia_page .z-listbox input {
+    height: 22px !important;
+    min-height: 22px !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+    line-height: 22px !important;
+    font-size: 11px !important;
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.guia_page .fa-chevron-right {
+    padding: 0 6px !important;
+    font-size: 12px !important;
+    line-height: 22px !important;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.lista_compras_wrap,
+.lista_compras_wrap.containerFactura,
+.lista_compras_wrap .z-tabbox,
+.lista_compras_wrap .z-tabpanels,
+.lista_compras_wrap .z-tabpanel {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100%;
+}
+
+.lista_compras.lista_facturas {
+    height: 100%;
+    min-height: calc(100vh - 86px);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.lista_compras .factura_body.factura_body_content {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 170px);
+    width: 100%;
+    background: #fff;
+    padding: 0;
+}
+
+.lista_compras .factura_body > .z-listbox {
+    width: 100% !important;
+    flex: 1 1 auto;
+    min-height: calc(100vh - 180px);
+}
+
+.lista_compras .z-listbox-body {
+    min-height: calc(100vh - 250px);
+}
+
+.encabezadolc,
+.tablalc {
+    display: grid !important;
+    grid-template-columns: 10% 16% 8% 7% 6% 7% 8% 10% 13% 3% 3% 3% 3% 3%;
+    align-items: center;
+    width: 100%;
+}
+
+@media screen and (max-width: 1069px) {
+    .guia_page .factura_body.factura_body_content {
+        flex-direction: column !important;
+        grid-template-columns: 1fr !important;
+    }
+
+    .guia_page .factura_header > .fact_row,
+    .guia_page .factura_header > .fact_row:last-child,
+    .guia_page .factura_body_content > .factura_body_item {
+        width: 100% !important;
+        grid-template-columns: 1fr !important;
+    }
+
+    .guia_page .wrapper_buttons {
+        grid-column: auto;
+    }
+}
+
+

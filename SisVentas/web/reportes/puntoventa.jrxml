@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="puntoventa" language="groovy" pageWidth="212" pageHeight="400" columnWidth="190" leftMargin="9" rightMargin="13" topMargin="2" bottomMargin="20" isIgnorePagination="true">
 	<property name="ireport.zoom" value="2.253944402704734"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="118"/>
+	<property name="ireport.y" value="302"/>
 	<style name="table">
 		<box>
 			<pen lineWidth="1.0" lineColor="#000000"/>
@@ -28,14 +28,54 @@
 			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 		</parameter>
 		<queryString>
-			<![CDATA[SELECT
-*
-FROM
-factura
-INNER JOIN detalle_factura ON detalle_factura.id_factura = factura.id_factura
-INNER JOIN producto ON detalle_factura.id_producto = producto.id_producto
-where factura.id_factura=$P{id_factura}
-order by detalle_factura.id_detalle ASC;]]>
+			<![CDATA[SELECT (x.f).*, (x.d).*, (x.p).*, x.linea_combo
+FROM (
+	SELECT
+		f,
+		d,
+		p,
+		d.id_detalle AS sort_det,
+		CAST(0 AS integer) AS sort_comp,
+		CAST(0 AS integer) AS linea_combo
+	FROM factura f
+	INNER JOIN detalle_factura d ON d.id_factura = f.id_factura
+	INNER JOIN producto p ON d.id_producto = p.id_producto
+	WHERE f.id_factura = $P{id_factura}
+
+	UNION ALL
+
+	SELECT
+		f,
+		jsonb_populate_record(
+			d,
+			jsonb_build_object(
+				'id_producto', comp.id_producto,
+				'det_cantidad', d.det_cantidad,
+				'det_subtotal', 0,
+				'det_total', 0,
+				'det_iva', 0,
+				'det_totalconiva', 0,
+				'det_pordescuento', 0,
+				'det_valdescuento', 0,
+				'det_subtotaldescuento', 0,
+				'det_totaldescuento', 0,
+				'det_totaldescuentoiva', 0,
+				'det_cantpordescuento', 0,
+				'det_subtotaldescuentoporcantidad', 0
+			)
+		)::detalle_factura,
+		comp,
+		d.id_detalle AS sort_det,
+		cp.id_combo AS sort_comp,
+		CAST(1 AS integer) AS linea_combo
+	FROM factura f
+	INNER JOIN detalle_factura d ON d.id_factura = f.id_factura
+	INNER JOIN producto padre ON d.id_producto = padre.id_producto
+	INNER JOIN public.combo_producto cp ON cp.id_producto_padre = padre.id_producto
+	INNER JOIN producto comp ON cp.id_producto = comp.id_producto
+	WHERE f.id_factura = $P{id_factura}
+) x
+ORDER BY x.sort_det ASC, x.linea_combo ASC, x.sort_comp ASC;]]>
 		</queryString>
 		<field name="id_factura" class="java.lang.Integer"/>
 		<field name="id_estado" class="java.lang.Integer"/>
@@ -126,6 +166,7 @@ order by detalle_factura.id_detalle ASC;]]>
 		<field name="prod_path_codbar" class="java.lang.String"/>
 		<field name="prod_imprime_codbar" class="java.lang.Boolean"/>
 		<field name="prod_graba_iva" class="java.lang.Boolean"/>
+		<field name="linea_combo" class="java.lang.Integer"/>
 	</subDataset>
 	<parameter name="numfactura" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -321,6 +362,7 @@ and tipoambiente.am_estado is true  limit 1;]]>
 	<field name="usu_drive_placa" class="java.lang.String"/>
 	<field name="usu_drive_color" class="java.lang.String"/>
 	<field name="usu_drive_disponible" class="java.lang.Boolean"/>
+	<field name="am_ruc_proveedor" class="java.lang.String"/>
 	<title>
 		<band height="298" splitType="Stretch">
 			<textField isBlankWhenNull="true">
@@ -543,7 +585,7 @@ and tipoambiente.am_estado is true  limit 1;]]>
 								<textElement verticalAlignment="Middle">
 									<font size="8" isBold="false"/>
 								</textElement>
-								<textFieldExpression class="java.lang.String"><![CDATA[$F{det_descripcion}+" - "+$F{prod_codigo}]]></textFieldExpression>
+								<textFieldExpression class="java.lang.String"><![CDATA[($F{linea_combo} != null && $F{linea_combo} > 0 ? "  * " + ($F{prod_nombre} != null ? $F{prod_nombre} : "") : $F{det_descripcion}) + " - " + $F{prod_codigo}]]></textFieldExpression>
 							</textField>
 							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 								<reportElement x="0" y="0" width="93" height="10" isPrintWhenDetailOverflows="true">
@@ -555,7 +597,7 @@ and tipoambiente.am_estado is true  limit 1;]]>
 								<textElement verticalAlignment="Middle">
 									<font size="8" isBold="true"/>
 								</textElement>
-								<textFieldExpression class="java.lang.String"><![CDATA[$F{det_descripcion}+" - "+$F{prod_codigo}]]></textFieldExpression>
+								<textFieldExpression class="java.lang.String"><![CDATA[($F{linea_combo} != null && $F{linea_combo} > 0 ? "  * " + ($F{prod_nombre} != null ? $F{prod_nombre} : "") : $F{det_descripcion}) + " - " + $F{prod_codigo}]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -611,7 +653,7 @@ and tipoambiente.am_estado is true  limit 1;]]>
 				<elementGroup/>
 			</elementGroup>
 		</band>
-		<band height="221" splitType="Prevent">
+		<band height="247" splitType="Prevent">
 			<staticText>
 				<reportElement style="table_TD" positionType="Float" x="64" y="87" width="79" height="14" isPrintWhenDetailOverflows="true"/>
 				<box leftPadding="2" rightPadding="2">
@@ -669,7 +711,7 @@ and tipoambiente.am_estado is true  limit 1;]]>
 				<text><![CDATA[Descuento]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TD" positionType="Float" x="1" y="140" width="188" height="25" isPrintWhenDetailOverflows="true"/>
+				<reportElement style="table_TD" positionType="Float" x="0" y="152" width="188" height="25" isPrintWhenDetailOverflows="true"/>
 				<box leftPadding="2" rightPadding="2">
 					<pen lineWidth="0.0"/>
 					<topPen lineWidth="0.0"/>
@@ -711,21 +753,21 @@ and tipoambiente.am_estado is true  limit 1;]]>
 				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{fac_total_base_cero}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement positionType="Float" x="10" y="165" width="53" height="13"/>
+				<reportElement positionType="Float" x="10" y="177" width="53" height="13"/>
 				<textElement>
 					<font size="9" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Cajero:]]></text>
 			</staticText>
 			<textField>
-				<reportElement positionType="Float" x="63" y="165" width="125" height="13"/>
+				<reportElement positionType="Float" x="63" y="177" width="125" height="13"/>
 				<textElement>
 					<font size="9"/>
 				</textElement>
 				<textFieldExpression class="java.lang.String"><![CDATA[$F{usu_nombre}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="9" y="178" width="180" height="43"/>
+				<reportElement x="9" y="190" width="180" height="43"/>
 				<textElement>
 					<font size="9"/>
 				</textElement>
@@ -885,6 +927,20 @@ and tipoambiente.am_estado is true  limit 1;]]>
 				</textElement>
 				<text><![CDATA[Cambio]]></text>
 			</staticText>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement style="table_TD" positionType="Float" x="10" y="140" width="178" height="12"/>
+				<box leftPadding="0" rightPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font size="8" isStrikeThrough="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA["RUC Proveedor: "+$F{am_ruc_proveedor}]]></textFieldExpression>
+			</textField>
 		</band>
 	</detail>
 </jasperReport>

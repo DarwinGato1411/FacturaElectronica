@@ -179,6 +179,15 @@ public class Tipoambiente implements Serializable {
     @Column(name = "am_envio_sri_automatico")
     private Boolean amEnvioSriAutomatico;
 
+    @Column(name = "am_envio_activado")
+    private Boolean amEnvioActivado;
+
+    @Column(name = "am_ruc_proveedor")
+    private String amRucProveedor;
+
+    @Column(name = "am_clave_sri_linea")
+    private String amClaveSriLinea;
+
     public Tipoambiente() {
     }
 
@@ -611,6 +620,33 @@ public class Tipoambiente implements Serializable {
     public void setAmEnvioSriAutomatico(Boolean amEnvioSriAutomatico) {
         this.amEnvioSriAutomatico = amEnvioSriAutomatico;
     }
-    
-    
+
+    public Boolean getAmEnvioActivado() {
+        return Boolean.TRUE.equals(amEnvioActivado);
+    }
+
+    public void setAmEnvioActivado(Boolean amEnvioActivado) {
+        this.amEnvioActivado = Boolean.TRUE.equals(amEnvioActivado);
+        this.amEnvioSriAutomatico = this.amEnvioActivado;
+    }
+
+    public boolean isEnvioSriActivado() {
+        return Boolean.TRUE.equals(amEnvioActivado);
+    }
+
+    public String getAmRucProveedor() {
+        return amRucProveedor;
+    }
+
+    public void setAmRucProveedor(String amRucProveedor) {
+        this.amRucProveedor = amRucProveedor;
+    }
+
+    public String getAmClaveSriLinea() {
+        return amClaveSriLinea;
+    }
+
+    public void setAmClaveSriLinea(String amClaveSriLinea) {
+        this.amClaveSriLinea = amClaveSriLinea;
+    }
 }

@@ -14,6 +14,7 @@ import javax.persistence.Basic;
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -126,6 +127,7 @@ public class Producto implements Serializable {
     private Collection<Kardex> kardexCollection;
 
     @Lob
+    @Basic(fetch = FetchType.LAZY)
     @Column(name = "prod_qr")
     private byte[] prodQr;
     @Column(name = "prod_path_codbar")

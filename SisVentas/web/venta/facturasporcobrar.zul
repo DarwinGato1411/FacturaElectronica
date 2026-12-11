@@ -3,6 +3,7 @@
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v13"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 
 
@@ -22,68 +23,29 @@
             </tabs>
             <tabpanels >
                 
-                <tabpanel  width="99%"  >                    
-                    <!-- <div class="row">
-                       
-                        <div class=" input-group col-12 col-sm-12 col-md-3 col-lg-3 ">
-                            <textbox value="@bind(vm.nombre)"  
+                <tabpanel width="100%" class="sri_tab">
+                    <div class="cat_page" width="100%">
+                    <div class="cat_toolbar">
+                        <label class="cat_toolbar_title" value="Facturas por cobrar"/>
+                        <div class="cat_field">
+                            <span>Buscar</span>
+                            <textbox class="cat_search"
+                                     value="@bind(vm.nombre)"
                                      tooltiptext="Buscar por cedula o nombre"
-                                     class="form-control form-control-sm"                                         
                                      placeholder="Buscar"
-                                     height="30PX"
                                      onOK="@command('buscar')"
-                                     onChange="self.setValue(self.getValue().toUpperCase());" />
+                                     onChange="self.setValue(self.getValue().toUpperCase());"/>
                         </div>
-                        <div class=" input-group col-12 col-sm-12 col-md-2 col-lg-2 borderBox ">
-                           
-                            <radiogroup 
-                                onCheck="@command('buscar')" 
-                                selectedItem="@bind(vm.groupby)"  >                   
-                               
-                                <space bar="false"  />   
-                                <radio label="Detallado" value="${false}" />    
-                                <space bar="false"  />     
-                                <radio label="Agrupar" value="${true}" />                    
+                        <div class="cat_field">
+                            <radiogroup class="sri_radios"
+                                        onCheck="@command('buscar')"
+                                        selectedItem="@bind(vm.groupby)">
+                                <radio label="Detallado" value="${false}"/>
+                                <radio label="Agrupar" value="${true}"/>
                             </radiogroup>
-                                 
-                        </div>
-                       
-                    </div> -->
-
-                    
-
-                    <div class="factura_header paint_all_row">
-                        <div class="fact_row ">
-                            <div class="wrapper_data wrapper_data_only">
-                                <div class="wrapper_input">
-                                    <textbox 
-                                        class="input input_without_label" 
-                                        value="@bind(vm.nombre)"  
-                                        tooltiptext="Buscar por cedula o nombre"                                      
-                                        placeholder="Buscar"
-                                        height="30PX"
-                                        onOK="@command('buscar')"
-                                        onChange="self.setValue(self.getValue().toUpperCase());"
-                                    />
-                                    <div class="fa-solid fa-magnifying-glass icon" />
-                                </div>
-                            </div>
-                            <div class="wrapper_data">
-                                <div class="wrapper_input">
-                                    <radiogroup 
-                                        class="radio_group" 
-                                        onCheck="@command('buscar')" 
-                                        selectedItem="@bind(vm.groupby)"
-                                    >
-                                        <radio label="Detallado" value="${false}" />
-                                        <radio label="Agrupar" value="${true}" />  
-                                    </radiogroup>
-                                </div>
-                            </div>
                         </div>
                     </div>
-
-                    <div class="factura_body">
+                    <div class="cont_body">
                         <listbox model="@load(vm.listaFacturas)" 
                                 nonselectableTags=""  mold="paging" pageSize="12"  >
                             <custom-attributes org.zkoss.zul.listbox.rod="true"/>
@@ -135,8 +97,7 @@
                             </template>
                         </listbox>
                     </div>
-
-         
+                    </div>
                 </tabpanel>
                 
 

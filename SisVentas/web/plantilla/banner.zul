@@ -152,64 +152,88 @@
     <div class="banner" id="loginWin"  style="height:auto"  width="100%"
          apply="com.ec.controlador.LogoutController" >
         <div class="banner-inner">
-            <div class="banner-brand">
+            <a href="/home.zul" sclass="banner-brand" tooltiptext="Inicio">
                 <label value="DECKXEL" sclass="banner-head" />
-            </div>
+            </a>
 
             <div class="banner-nav">
                 <div viewModel="@id('vm')" id="gridMenu"
                      apply="com.ec.controlador.MenuOpciones"
                      class="banner-menubar">
-                    <menubar id="menubar" orient="horizontal" autodrop="true" scrollable="false">
-                        <menu label="Ventas" >
+                    <menubar id="menubar" orient="horizontal" autodrop="true" scrollable="true">
+                        <menu label="Ventas">
                             <menupopup>
-                                <menuitem label="Emitir Facturas" id="btnFacturar"  />
-                                <menuitem label="Emitir Factura Parqueadero" id="btnFacturarPar" visible="false" />
-                                <menuitem label="Facturas emitidas" id="btnNotaVentas" />
-                                <menuitem label="Nota de venta" id="btnNotaVenta"  />
-                                <menuitem label="Proformas emitidas" id="btnProformasEmitidas"  />
-                                <menuitem label="Emitir Guias de remision" id="btnEmitirGuiaRemision"  />
-                                <menuitem label="Guias de remision emitidas" id="btnGuiaRemision"  />
-                                <menuitem label="Notas credito" id="btnNotaCredito"  />
-                                <menuitem label="Venta en ruta (GLP)" id="btnVentaRuta" />
-                                 <menuitem label="Facturas por cobrar" id="btnfactCobra"  />
-                                <menuitem label="Cierre de caja" id="btnCierreCajaUsu"  />
+                                <menuitem label="Emitir Facturas" id="btnFacturar"/>
+                                <menuitem label="Emitir Factura Parqueadero" id="btnFacturarPar" visible="false"/>
+                                <menuitem label="Facturas emitidas" id="btnNotaVentas"/>
+                                <menuitem label="Nota de venta" id="btnNotaVenta"/>
+                                <menuitem label="Proformas emitidas" id="btnProformasEmitidas"/>
+                                <menuitem label="Emitir Guias de remision" id="btnEmitirGuiaRemision"/>
+                                <menuitem label="Guias de remision emitidas" id="btnGuiaRemision"/>
+                                <menuitem label="Notas credito" id="btnNotaCredito"/>
+                                <menuitem label="Venta en ruta (GLP)" id="btnVentaRuta"/>
+                                <menuitem label="Facturas por cobrar" id="btnfactCobra"/>
+                                <menuitem label="Cierre de caja" id="btnCierreCajaUsu"/>
                             </menupopup>
                         </menu>
                         <menu label="Gestion de compras" id="menuCompras">
                             <menupopup>
-                                <menuitem label="Ingreso de mercaderia" id="btnIngresoCompras"  />
-                                <menuitem label="Mercaderia ingresada" id="btnListaCompras"  />
-                                <menuitem label="Retenciones" id="btnRetenciones"  />
+                                <menuitem label="Ingreso de mercaderia" id="btnIngresoCompras"/>
+                                <menuitem label="Mercaderia ingresada" id="btnListaCompras"/>
+                                <menuitem label="Retenciones" id="btnRetenciones"/>
                             </menupopup>
                         </menu>
                         <menu label="Kardex" id="menuKardex">
                             <menupopup>
-                                <menuitem label="Ajuste de Entrada/Salida" id="btnAjuste"  />
-                                <menuitem label="Kardex detallado" id="btnKardex"  />
-                                 <menuitem label="Kardex general" id="btnKardexPorProd"  />
+                                <menuitem label="Ajuste de Entrada/Salida" id="btnAjuste"/>
+                                <menuitem label="Kardex detallado" id="btnKardex"/>
+                                <menuitem label="Kardex general" id="btnKardexPorProd"/>
                             </menupopup>
                         </menu>
-                         <menu label="Reportes" id="menuReportes">
+                        <menu label="Reportes" id="menuReportes">
                             <menupopup>
-                                <menuitem label="Estadística general" id="btnEstadisticaGeneral"  />
-                                <menuitem label="Facturas autorizadas SRI" id="btnFactAutori"  />
-                                <menuitem label="Compras vs Ventas" id="btnBalanceUtilidad"  />
-                                <menuitem label="Acumulado de ventas" id="btnAcumuladoventas" />
-                                <menuitem label="Rotacion Productos" id="btnRotacionProducto" />
-                                <menuitem label="Lista de cierre de caja" id="btnListarCierre" />
-                                <menuitem label="ATS Ventas" id="btnContabilidad"  />
-                                <menuitem label="ATS Compras y Ventas" id="btnContabilidadATS"  />
-                                <menuitem label="Retenciones por casillero" id="btnRetencionesCasillero"  />
-                                <menuitem label="Precio promedio compra" id="btnPreciPromCompra"  />
-                                <menuitem label="Compra venta facturado" id="btnCompVentaFact"  />
-                                <menuitem label="Compra venta facturado detallado" id="btnCompVentaFactDet"  />
-                                 <menuitem label="Inversion empresa por fecha" id="btnInversionEmp"  />
-                                 <menuitem label="Inversion empresa total" id="btnInversionEmpTotal"  />
-                                 <menuitem label="Reporte retenciones" id="btnReporteRetenciones"  />
+                                <menuitem label="Estadística general" id="btnEstadisticaGeneral"/>
+                                <menu label="Recaudos">
+                                    <menupopup>
+                                        <menuitem label="Recaudo diario" id="btnRecaudoDiario"/>
+                                        <menuitem label="Acumulado de ventas" id="btnAcumuladoventas"/>
+                                        <menuitem label="Lista de cierre de caja" id="btnListarCierre"/>
+                                    </menupopup>
+                                </menu>
+                                <menu label="Ventas">
+                                    <menupopup>
+                                        <menuitem label="Facturas autorizadas SRI" id="btnFactAutori"/>
+                                        <menuitem label="ATS Ventas" id="btnContabilidad"/>
+                                        <menuitem label="ATS Compras y Ventas" id="btnContabilidadATS"/>
+                                    </menupopup>
+                                </menu>
+                                <menu label="Compras">
+                                    <menupopup>
+                                        <menuitem label="Compra venta facturado" id="btnCompVentaFact"/>
+                                        <menuitem label="Compra venta facturado detallado" id="btnCompVentaFactDet"/>
+                                        <menuitem label="Precio promedio de compra" id="btnPreciPromCompra"/>
+                                    </menupopup>
+                                </menu>
+                                <menuitem label="Compras vs Ventas" id="btnBalanceUtilidad"/>
+                               
+                                <menuitem label="Inversion empresa por fecha" id="btnInversionEmp"/>
+                                <menuitem label="Inversion empresa total" id="btnInversionEmpTotal"/>
+                                <menuitem label="Rotacion Productos" id="btnRotacionProducto"/>
+                                <menuitem label="Retenciones por casillero" id="btnRetencionesCasillero"/>
+                                <menuitem label="Reporte retenciones" id="btnReporteRetenciones"/>
                             </menupopup>
                         </menu>
-                        <menuitem label="Catalogos" id="btnAdministarVenta"  />
+                        <menu label="Comprobantes SRI" id="menuDescargaSri">
+                            <menupopup>
+                                <menuitem label="Facturas" id="btnSriDescFacturas"/>
+                                <menuitem label="Liquidaciones de compra" id="btnSriDescLiquidacion"/>
+                                <menuitem label="Notas de crédito" id="btnSriDescNotaCredito"/>
+                                <menuitem label="Notas de débito" id="btnSriDescNotaDebito"/>
+                                <menuitem label="Guías de remisión" id="btnSriDescGuia"/>
+                                <menuitem label="Comprobantes de retención" id="btnSriDescRetencion"/>
+                            </menupopup>
+                        </menu>
+                        <menuitem label="Catalogos" id="btnAdministarVenta"/>
                     </menubar>
                 </div>
             </div>
@@ -225,10 +249,10 @@
                 </div>
                 <label value="Usuario: " if="${not sessionScope.userCredential.anonymous}" sclass="banner-user" />
                 <label value="${sessionScope.usuario.nombreUsuario}" sclass="banner-user" if="${not sessionScope.userCredential.anonymous}" />
-                <a sclass="logout banner-logout" id="logout" >
-                    <label  value="Salir" if="${not sessionScope.userCredential.anonymous}" sclass="banner-logout-text"/>
-                    <image src="/iconos/logout-24.png"  />
-                </a>
+                <a id="logout" href="javascript:;" label="Salir" image="/iconos/logout-24.png"
+                   sclass="logout banner-logout"
+                   if="${not sessionScope.userCredential.anonymous}"
+                   tooltiptext="Cerrar sesión"/>
             </div>
         </div>
     </div>

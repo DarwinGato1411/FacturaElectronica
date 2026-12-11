@@ -1,10 +1,11 @@
 <?init class="com.ec.seguridad.Autentificador"?>
-<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>  
+<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
-<?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v11"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
-<zk  contentStyle="overflow:auto" class="col-12 col-sm-12 col-md-12 col-lg-12" >
+<zk contentStyle="overflow:auto">
     <style>
         .z-textbox-readonly, .z-textbox-text-disd, .z-intbox-readonly, .z-intbox-text-disd, .z-longbox-readonly, .z-longbox-text-disd, .z-doublebox-readonly, .z-doublebox-text-disd, .z-decimalbox-readonly, .z-decimalbox-text-disd {
         background: #f0f0f0;
@@ -13,31 +14,19 @@
         height: 30px;
         }
     </style>
- <div apply="org.zkoss.bind.BindComposer" 
-      viewModel="@id('vm') @init('com.ec.controlador.CodigoRetenciones')"  width="100%">
- 
-<!-- </div>
-    <hbox apply="org.zkoss.bind.BindComposer" 
-          viewModel="@id('vm') @init('com.ec.controlador.CodigoRetenciones')" >
-        <tabbox  width="100%" >
-            <tabs >
-                <tab label="Codigo de retenciones" sclass="menutabs" /> 
-            </tabs>
-            <tabpanels >
-                
-                <tabpanel  width="100%"  >                    -->
-                    <div class="row">
-                        <div class="  col-12 col-sm-12 col-md-12 col-lg-12  ">
-
-                            <image  src="/iconos/nuevo_pro-24.png"
-                                    class="btn btn btn-secondary btn-sm "
-                                    onClick="@command('nuevoTipoRetencion')"
-                                    tooltiptext="Nuevo codigo de retencion"/>
-                                 
-                        </div>
-                                         
-                    </div>
-                    <listbox model="@load(vm.listaCodigos)" 
+    <div apply="org.zkoss.bind.BindComposer"
+         viewModel="@id('vm') @init('com.ec.controlador.CodigoRetenciones')"
+         class="cat_page" width="100%">
+        <div class="cat_toolbar">
+            <label class="cat_toolbar_title" value="Códigos de retención"/>
+            <button class="fa-solid fa-plus btn_fact btn_primary"
+                    onClick="@command('nuevoTipoRetencion')"
+                    tooltiptext="Nuevo codigo de retencion"
+                    label="Nuevo código"/>
+        </div>
+        <div class="cont_body">
+            <div class="cont_body_item">
+                    <listbox model="@load(vm.listaCodigos)"
                              nonselectableTags=""  mold="paging" pageSize="20"  >
                         <custom-attributes org.zkoss.zul.listbox.rod="true"/>
                     
@@ -55,10 +44,6 @@
                             </listheader>                                                        
                             <listheader width="5%"  label="Porcentaje "  />
                             <listheader width="3%"  label=""  /> 
-                         
-                          
-
-                                  
                         </listhead>  
                         
                     
@@ -95,13 +80,7 @@
                             </listitem>
                         </template>
                     </listbox>
-<!--                </tabpanel>
-                
-
-            </tabpanels>
-            
-        </tabbox>
-    </hbox>-->
- </div>
-
+            </div>
+        </div>
+    </div>
 </zk>

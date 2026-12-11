@@ -17,5 +17,8 @@
     <library-property>
         <name>org.zkoss.zul.Paging.mold</name>
         <value>os</value>
-    </library-property>    
+    </library-property>
+    <desktop-config>
+        <theme-uri>/css/app/theme.css</theme-uri>
+    </desktop-config>
 </zk>

@@ -1,268 +1,248 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?link rel="stylesheet" type="text/css" href="/css/style.css"?>
-<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>  
-<?init class="com.ec.seguridad.Autentificador"?>
-<zk class="border border-primary">
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v29"?>
+<div apply="org.zkoss.bind.BindComposer"
+     viewModel="@id('cfg') @init('com.ec.controlador.Configuracion')"
+     class="sri_page" width="100%">
 
-    <div  apply="org.zkoss.bind.BindComposer" 
-          viewModel="@id('vm') @init('com.ec.controlador.Configuracion')" >
-        <div  class="container" >
-            <div  class="row border border-primary" >
-                <div class="col-12 col-sm-12 col-md-6 col-lg-6  form-group "  align="center" >
-              
-                    <radiogroup class="form-control form-control-sm " 
+        <div class="sri_toolbar" width="100%">
+            <label class="sri_toolbar_title" value="Configuración SRI"/>
+            <div class="sri_toolbar_spacer"/>
+            <button src="/iconos/guardar.png"
+                    class="fa-solid fa-floppy-disk btn_fact btn_primary"
+                    onClick="@command('guardar')"
+                    tooltiptext="Guardar informacion"
+                    label="Guardar"/>
+        </div>
+
+        <div class="sri_card">
+            <div class="sri_row">
+                <div class="sri_field">
+                    <label class="sri_label" value="Ambiente"/>
+                    <radiogroup class="sri_radios"
                                 onCheck="@command('ambienteCodigo')"
-                                selectedItem="@bind(vm.amCodifo)" >
-                        Modo de configuracion:
-                        <space bar="true"  />                        
+                                selectedItem="@bind(cfg.amCodifo)">
                         <radio label="PRUEBAS" value="1"/>
-                        <space bar="true"  /> 
                         <radio label="PRODUCCION" value="2"/>
-                        <space bar="true"  />  
-                        
-                    </radiogroup>          
-                       
-                    
+                    </radiogroup>
                 </div>
-                
-                
-                <div class="col-12 col-sm-12 col-md-6 col-lg-6  form-group " align="center"  >
-                   
-                    <radiogroup class=" form-control form-control-sm" 
-                                selectedItem="@bind(vm.llevaContabilidad)" >
-                        Lleva contabilidad:
-                        <space bar="true"  />   
-                        <radio label="NO" value="NO"  />
-                        <space bar="true"  />
-                        <radio label="SI" value="SI"  />                        
-                        <space bar="true"  /> 
-                    </radiogroup>          
-                       
-                    
+                <div class="sri_field">
+                    <label class="sri_label" value="Contabilidad"/>
+                    <radiogroup class="sri_radios"
+                                selectedItem="@bind(cfg.llevaContabilidad)">
+                        <radio label="NO" value="NO"/>
+                        <radio label="SI" value="SI"/>
+                    </radiogroup>
                 </div>
-               
-                
-                <div class="col-12 col-sm-12 col-md-3 col-lg-3  form-group"  >
-                    <label value="RUTA BASE:"/>
-                    <combobox  model="@load(vm.listaDicos)" readonly="false"
-                               class="badge badge-default btn-secondary  textoFechaDateBox"  
-                               selectedItem="@bind(vm.tipoambiente.amUnidadDisco)"
-                               tooltiptext="Ruta base dependiendo del sistema operativo (D: ó /Documentos)" >
-                                          
+            </div>
+
+            <div class="sri_row">
+                <div class="sri_field">
+                    <label class="sri_label" value="Ruta base"/>
+                    <combobox width="100%" model="@load(cfg.listaDicos)" readonly="false"
+                              class="textoFechaDateBox"
+                              selectedItem="@bind(cfg.tipoambiente.amUnidadDisco)"
+                              tooltiptext="Ruta base dependiendo del sistema operativo (D: ó /Documentos)">
                         <template name="model">
-                            <comboitem  label="@bind(each)"/>
-                        </template>                                      
-                    </combobox> 
-                    
-                    
-                               
-                </div>  
-                <div class="col-12 col-sm-12 col-md-3 col-lg-3  form-group "  >
-                    
-                    <textbox value="@bind(vm.tipoambiente.amRuc)" 
+                            <comboitem label="@bind(each)"/>
+                        </template>
+                    </combobox>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="RUC"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amRuc)"
                              placeholder="RUC..."
                              onOK="@command('buscarCatastro')"
                              class="form-control form-control-sm"
-                             tooltiptext="RUC" />
+                             tooltiptext="RUC"/>
                 </div>
-                <div class="col-12 col-sm-12 col-md-3 col-lg-3  form-group "  >
-                   
-                    <textbox value="@bind(vm.tipoambiente.amRazonSocial)" 
+            </div>
+
+            <div class="sri_row">
+                <div class="sri_field">
+                    <label class="sri_label" value="Razón social"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amRazonSocial)"
                              placeholder="Razon Social"
                              class="form-control form-control-sm"
-                             tooltiptext="Razon Social" />
+                             tooltiptext="Razon Social"/>
                 </div>
-                <div class="col-12 col-sm-12 col-md-3 col-lg-3  form-group "  >
-                    
-                    <textbox value="@bind(vm.tipoambiente.amNombreComercial)" 
+                <div class="sri_field">
+                    <label class="sri_label" value="Nombre comercial"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amNombreComercial)"
                              placeholder="Nombre Comercial"
                              class="form-control form-control-sm"
-                             tooltiptext="Nombre Comercial" />
-                </div>     
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12  form-group "  >
-                                      
-                    <checkbox 
-                        id="chkRM" 
-                        label="CONTRIBUYENTE REGIMEN GENERAL" 
-                        checked="@bind(vm.tipoambiente.amGeneral)" 
-                    />
-                    <checkbox 
-                        id="chkRG" 
-                        label="CONTRIBUYENTE REGIMEN RIMPE" 
-                        checked="@bind(vm.tipoambiente.amRimpe)" 
-                    />
-                    <checkbox 
-                        id="chkRGP" 
-                        label="CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE" 
-                        checked="@bind(vm.tipoambiente.amRimpePopular)" 
-                    />
-                    <checkbox 
-                        id="chkAR" 
-                        label="AGENTE DE RETENCION" 
-                        checked="@bind(vm.tipoambiente.amAgeRet)"
-                    />
-
-                    <checkbox 
-                        id="chkCE" 
-                        label="CONTRIBUYENTE ESPECIAL"  
-                        checked="@bind(vm.tipoambiente.amContrEsp)"
-                    />
-
-                    <checkbox 
-                        id="chkEX" 
-                        label="EXPORTADORES"  
-                        checked="@bind(vm.tipoambiente.amExp)"
-                    />
-                </div>     
-                   
-                <div class="col-12 col-sm-12 col-md-4 col-lg-4  form-group " >
-                  
-                    <div class="input-group "  >
-                        <textbox value="@bind(vm.tipoambiente.amDirFirma)" 
-                                 placeholder="INGRESE SU FIRMA DIGITAL"
-                                 class="form-control form-control-sm"
-                                 tooltiptext="Nombre de la firma electrónica (fernando_perez.p12)" />
-                        <image src="/iconos/carpeta.png"   
-                               onClick="@command('subirFirma')"  
-                               tooltiptext="Subir archivos"
-                               style="font-size:20px;font-weight:bold"/>
-                    </div>      
-                    
-                                   
+                             tooltiptext="Nombre Comercial"/>
                 </div>
-                <div class="col-12 col-sm-12 col-md-4 col-lg-4  form-group "  >
-                   
-                    <textbox  type="password"
-                              value="@bind(vm.tipoambiente.amClaveAccesoSri)" 
-                              placeholder="Clave de la firma electronica"
-                              onChange="@command('validarFirma')"
-                              class="form-control form-control-sm"
-                              tooltiptext="Clave de la firma electronica" />
-                </div>
-                
-               
-                <div class="col-12 col-sm-12 col-md-4 col-lg-4  form-group "  >
-                    
-                    <div class="input-group "  >
-                        <textbox value="@bind(vm.tipoambiente.am_DirImgPuntoVenta)" 
-                                 placeholder="Logotipo de la empresa"
-                                 class="form-control form-control-sm"
-                                 tooltiptext="Nombre de la firma electrónica (fernando_perez.p12)" />
-                        <image src="/iconos/carpeta.png"   
-                               onClick="@command('subirPathImagen')"  
-                               tooltiptext="Subir logotipo de la empresa"
-                               style="font-size:20px;font-weight:bold"/>
-                    </div>      
-                    
-                                   
-                </div>
-                <div class="col-12 col-sm-12 col-md-4 col-lg-2  form-group " align="center" >                    
-                    <textbox value="@bind(vm.tipoambiente.amTelefono)" 
+                <div class="sri_field">
+                    <label class="sri_label" value="Teléfono"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amTelefono)"
                              placeholder="062918661"
                              maxlength="10"
                              class="form-control form-control-sm"
-                             tooltiptext="Contacto de la empresa" />
+                             tooltiptext="Contacto de la empresa"/>
                 </div>
-                
-                 
-               
-                <div class="col-12 col-sm-12 col-md-4 col-lg-2  form-group " align="center" >
-                  
-                    <textbox value="@bind(vm.tipoambiente.amNroContribuyente)" 
+                <div class="sri_field">
+                    <label class="sri_label" value="Nro. contribuyente"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amNroContribuyente)"
                              placeholder="Numero contribuyente"
                              class="form-control form-control-sm"
-                             tooltiptext="Número de contribuyente" />
+                             tooltiptext="Número de contribuyente"/>
                 </div>
-                <div class="col-12 col-sm-12 col-md-4 col-lg-2  form-group " align="center" >
-                  
-                    <textbox value="@bind(vm.tipoambiente.amEstab)" 
-                             placeholder="Establecimiento: 001"
+            </div>
+
+            <div class="sri_row">
+                <div class="sri_field">
+                    <label class="sri_label" value="Firma digital"/>
+                    <div class="sri_file_row sri_file">
+                        <textbox width="100%"
+                                 value="@bind(cfg.tipoambiente.amDirFirma)"
+                                 onDoubleClick="@command('verInformacion')"
+                                 placeholder="INGRESE SU FIRMA DIGITAL"
+                                 class="form-control form-control-sm"
+                                 tooltiptext="Nombre de la firma electrónica (fernando_perez.p12)"/>
+                        <image src="/iconos/carpeta.png"
+                               onClick="@command('subirFirma')"
+                               tooltiptext="Subir archivos"/>
+                    </div>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="Clave de la firma"/>
+                    <textbox width="100%" type="password"
+                             value="@bind(cfg.tipoambiente.amClaveAccesoSri)"
+                             placeholder="Clave de la firma electronica"
+                             onChange="@command('validarFirma')"
+                             class="form-control form-control-sm"
+                             tooltiptext="Clave de la firma electronica"/>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="Logotipo"/>
+                    <div class="sri_file_row sri_file">
+                        <textbox width="100%"
+                                 value="@bind(cfg.tipoambiente.am_DirImgPuntoVenta)"
+                                 placeholder="Logotipo de la empresa"
+                                 class="form-control form-control-sm"
+                                 tooltiptext="Nombre de la firma electrónica (fernando_perez.p12)"/>
+                        <image src="/iconos/carpeta.png"
+                               onClick="@command('subirPathImagen')"
+                               tooltiptext="Subir logotipo de la empresa"/>
+                    </div>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="Establecimiento"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amEstab)"
+                             placeholder="001"
                              maxlength="3"
                              class="form-control form-control-sm"
-                             tooltiptext="Establecimiento asigando por el SRI (001)" />
+                             tooltiptext="Establecimiento asigando por el SRI (001)"/>
                 </div>
-                <div class="col-12 col-sm-12 col-md-4 col-lg-2  form-group " align="center" >
-                  
-                    <textbox value="@bind(vm.tipoambiente.amPtoemi)" 
-                             placeholder="Punto emision: 001"
+            </div>
+
+            <div class="sri_row">
+                <div class="sri_field">
+                    <label class="sri_label" value="Punto de emisión"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amPtoemi)"
+                             placeholder="001"
                              maxlength="3"
                              class="form-control form-control-sm"
-                             tooltiptext="Punto de emision" />
+                             tooltiptext="Punto de emision"/>
                 </div>
-                <div class="col-12 col-sm-12 col-md-4 col-lg-2  form-group " align="center" >
-                  
-                    <textbox value="@bind(vm.tipoambiente.amCodigoArtesano)" 
+                <div class="sri_field">
+                    <label class="sri_label" value="Código artesano"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amCodigoArtesano)"
                              placeholder="Codigo artesano"
                              maxlength="20"
                              class="form-control form-control-sm"
-                             tooltiptext="Codigo artesano" />
+                             tooltiptext="Codigo artesano"/>
                 </div>
-                
-                <div class="col-12 col-sm-12 col-md-6 col-lg-6  form-group "  >
-                   
-                    <textbox value="@bind(vm.tipoambiente.amDireccionMatriz)" 
+                <div class="sri_field">
+                    <label class="sri_label" value="Dirección matriz"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amDireccionMatriz)"
                              placeholder="Direccion Matriz"
                              class="form-control form-control-sm"
-                             tooltiptext="Direccion matriz" >
-                    </textbox>
+                             tooltiptext="Direccion matriz"/>
                 </div>
-                
-                <div class="col-12 col-sm-12 col-md-6 col-lg-6  form-group "  >
-                    
-                    <textbox value="@bind(vm.tipoambiente.amDireccionSucursal)" 
+                <div class="sri_field">
+                    <label class="sri_label" value="Dirección establecimiento"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amDireccionSucursal)"
                              placeholder="Direccion establecimiento sucursal"
                              class="form-control form-control-sm"
-                             tooltiptext="Direccion establecimiento" />
+                             tooltiptext="Direccion establecimiento"/>
                 </div>
-                
-                <div class="col-12 col-sm-12 col-md-2 col-lg-2  form-group "  >
-                 
-                    <textbox value="@bind(vm.tipoambiente.amProtocol)" 
-                             placeholder="protocolo: smtp"
+            </div>
+
+            <div class="sri_row">
+                <div class="sri_field">
+                    <label class="sri_label" value="Protocolo"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amProtocol)"
+                             placeholder="smtp"
                              class="form-control form-control-sm"
-                             tooltiptext="Protocolo: smtp" />
-                </div> 
-                <div class="col-12 col-sm-12 col-md-2 col-lg-2  form-group "  >
-                  
-                    <textbox value="@bind(vm.tipoambiente.amPort)" 
-                             placeholder="puerto: 587"
+                             tooltiptext="Protocolo: smtp"/>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="Puerto"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amPort)"
+                             placeholder="587"
                              class="form-control form-control-sm"
-                             tooltiptext="Pueto: 587" />
-                </div> 
-                <div class="col-12 col-sm-12 col-md-2 col-lg-2  form-group "  >
-                    
-                    <textbox value="@bind(vm.tipoambiente.amHost)" 
+                             tooltiptext="Pueto: 587"/>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="Host"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amHost)"
                              placeholder="smtp.gmail.com"
                              class="form-control form-control-sm"
-                             tooltiptext="Host: smtp.gmail.com" />
-                </div> 
-                <div class="col-12 col-sm-12 col-md-4 col-lg-4  form-group "  >
-                    
-                    <textbox value="@bind(vm.tipoambiente.amUsuarioSmpt)" 
+                             tooltiptext="Host: smtp.gmail.com"/>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="Usuario"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amUsuarioSmpt)"
                              placeholder="deckxelec@gmail.com"
                              class="form-control form-control-sm"
-                             tooltiptext="Host: deckxelec@gmail.com" />
-                </div> 
-                <div class="col-12 col-sm-12 col-md-2 col-lg-2  form-group "  >
-                   
-                    <textbox value="@bind(vm.tipoambiente.amPassword)"                            
+                             tooltiptext="Host: deckxelec@gmail.com"/>
+                </div>
+            </div>
+
+            <div class="sri_row">
+                <div class="sri_field">
+                    <label class="sri_label" value="Password"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amPassword)"
                              placeholder="Password123"
                              class="form-control form-control-sm"
-                             tooltiptext="Host: Password123" />
-                </div> 
-                <div class="col-12 col-sm-12 col-md-12 col-lg-12  form-group" align="center" >
-                    
-                    <button src="/iconos/guardar.png"  
-                            class="btn btn btn-secondary btn-sm "
-                            onClick="@command('guardar')"
-                            tooltiptext="Guardar informacion"/>
- 
+                             tooltiptext="Host: Password123"/>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="RUC proveedor"/>
+                    <textbox width="100%" value="@bind(cfg.tipoambiente.amRucProveedor)"
+                             placeholder="RUC proveedor"
+                             maxlength="13"
+                             class="form-control form-control-sm"
+                             tooltiptext="RUC proveedor (ride / punto de venta)"/>
+                </div>
+                <div class="sri_field">
+                    <label class="sri_label" value="Envío automático SRI"/>
+                    <checkbox label="Activar reenvío automático de facturas"
+                              checked="@bind(cfg.tipoambiente.amEnvioActivado)"/>
+                </div>
+            </div>
 
-                </div> 
+            <div class="sri_checks">
+                <checkbox id="chkRM"
+                          label="CONTRIBUYENTE REGIMEN GENERAL"
+                          checked="@bind(cfg.tipoambiente.amGeneral)"/>
+                <checkbox id="chkRG"
+                          label="CONTRIBUYENTE REGIMEN RIMPE"
+                          checked="@bind(cfg.tipoambiente.amRimpe)"/>
+                <checkbox id="chkRGP"
+                          label="CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE"
+                          checked="@bind(cfg.tipoambiente.amRimpePopular)"/>
+                <checkbox id="chkAR"
+                          label="AGENTE DE RETENCION"
+                          checked="@bind(cfg.tipoambiente.amAgeRet)"/>
+                <checkbox id="chkCE"
+                          label="CONTRIBUYENTE ESPECIAL"
+                          checked="@bind(cfg.tipoambiente.amContrEsp)"/>
+                <checkbox id="chkEX"
+                          label="EXPORTADORES"
+                          checked="@bind(cfg.tipoambiente.amExp)"/>
             </div>
         </div>
-        
     </div>
-    <!--</window>-->
-</zk>
 

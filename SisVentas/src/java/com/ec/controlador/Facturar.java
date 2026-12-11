@@ -50,7 +50,6 @@ import com.ec.untilitario.ParamFactura;
 import com.ec.untilitario.TotalKardex;
 import com.ec.untilitario.Verificaciones;
 import com.ec.untilitario.XAdESBESSignature;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
@@ -318,7 +317,6 @@ public class Facturar extends SelectorComposer<Component> {
 
     //subir imagen
     private String filePath;
-    byte[] buffer = new byte[1024 * 1024];
     private AImage fotoGeneral = null;
     
     
@@ -344,6 +342,9 @@ public class Facturar extends SelectorComposer<Component> {
             factura.setEntidadFinanciera("PICHINCHA");
         } else if (valor.getBusqueda().equals("producto") || valor.getBusqueda().equals("cliente")) {
             FindClienteLikeNombre();
+            if ("cliente".equals(valor.getBusqueda()) && view instanceof Window) {
+                windowClienteBuscar = (Window) view;
+            }
         } else if (valor.getBusqueda().equals("cambio")) {
             PRODUCTOCAMBIO = servicioProducto.findByProdCodigo(valor.getCodigo());
         } else if (valor.getBusqueda().equals("nte")) {
@@ -367,8 +368,12 @@ public class Facturar extends SelectorComposer<Component> {
         // para establecer el cliente final
 
         agregarRegistroVacio();
-        buscarCliente = clienteBuscado.getCliCedula();
-        llegada = clienteBuscado.getCliDireccion();
+        if (valor == null || !"cliente".equals(valor.getBusqueda())) {
+            if (clienteBuscado != null) {
+                buscarCliente = clienteBuscado.getCliCedula();
+                llegada = clienteBuscado.getCliDireccion();
+            }
+        }
         listaTransportistas = servicioTransportista.findTransportista("");
 //        listaReferencia = servicioReferencia.findAll();
     }
@@ -1819,10 +1824,18 @@ public class Facturar extends SelectorComposer<Component> {
 
     @Command
     @NotifyChange("clienteBuscado")
-    public void seleccionarClienteLista(@BindingParam("cliente") Cliente valor) {
+    public void seleccionarClienteLista(@BindingParam("cliente") Cliente valor,
+            @ContextParam(ContextType.VIEW) Component vista) {
+        if (valor == null || valor.getCliCedula() == null) {
+            return;
+        }
         System.out.println("cliente seleccionado " + valor.getCliCedula());
         buscarCliente = valor.getCliCedula();
-        windowClienteBuscar.detach();
+        if (windowClienteBuscar != null) {
+            windowClienteBuscar.detach();
+        } else if (vista != null) {
+            vista.detach();
+        }
 
     }
 
@@ -2515,6 +2528,26 @@ public class Facturar extends SelectorComposer<Component> {
                     factura.setFacClaveAutorizacion(claveAcceso);
 
                     if (accion.equals("create")) {
+                        if (tipoVenta.equals("FACT")) {
+                            numeroFactura();
+                            factura.setFacNumero(numeroFactura);
+                            factura.setFacNumeroText(numeroFacturaText);
+                            Factura duplicada = servicioFactura.findByFacNumero(numeroFactura);
+                            int guardia = 0;
+                            while (duplicada != null && guardia < 40) {
+                                numeroFactura = numeroFactura + 1;
+                                numeroFacturaTexto();
+                                factura.setFacNumero(numeroFactura);
+                                factura.setFacNumeroText(numeroFacturaText);
+                                duplicada = servicioFactura.findByFacNumero(numeroFactura);
+                                guardia++;
+                            }
+                            String claveAccesoNueva = ArchivoUtils.generaClave(factura.getFacFecha(), "01", amb.getAmRuc(),
+                                    amb.getAmCodigo(), amb.getAmEstab() + amb.getAmPtoemi(), factura.getFacNumeroText(),
+                                    "12345678", "1");
+                            factura.setFacClaveAcceso(claveAccesoNueva);
+                            factura.setFacClaveAutorizacion(claveAccesoNueva);
+                        }
 
                         if (!servicioFactura.guardarFactura(detalleFactura, factura)) {
                             Messagebox.show("No se pudo guardar la factura. No se emitió un documento nuevo.",
@@ -3036,6 +3069,51 @@ public class Facturar extends SelectorComposer<Component> {
         cambio = cobro.add(valorTotalCotizacion.negate());
         cambio.setScale(2, RoundingMode.FLOOR);
 
+    }
+
+    @Command
+    @NotifyChange({"factura", "factura.valorComprobante", "factura.valorEfectivo"})
+    public void copiarTotalValorComprobante() {
+        if (factura == null) {
+            return;
+        }
+        String numero = factura.getNumComprobante();
+        if (numero != null) {
+            numero = numero.toUpperCase().trim();
+            factura.setNumComprobante(numero);
+        }
+        if (numero != null && !numero.isEmpty()) {
+            BigDecimal total = valorTotalCotizacion == null ? BigDecimal.ZERO : valorTotalCotizacion;
+            factura.setValorComprobante(total);
+            valorComprobante = total;
+            aplicarEfectivoDesdeComprobante(total);
+        }
+    }
+
+    @Command
+    @NotifyChange({"factura", "factura.valorComprobante", "factura.valorEfectivo"})
+    public void aplicarValorComprobanteEfectivo() {
+        if (factura == null) {
+            return;
+        }
+        BigDecimal total = valorTotalCotizacion == null ? BigDecimal.ZERO : valorTotalCotizacion;
+        BigDecimal valorComp = factura.getValorComprobante() == null ? BigDecimal.ZERO : factura.getValorComprobante();
+        if (valorComp.compareTo(total) > 0) {
+            factura.setValorComprobante(total);
+            valorComprobante = total;
+            valorComp = total;
+            Clients.showNotification("El valor del comprobante no puede ser mayor al total",
+                    Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 4000, true);
+        }
+        aplicarEfectivoDesdeComprobante(valorComp);
+    }
+
+    private void aplicarEfectivoDesdeComprobante(BigDecimal valorComp) {
+        BigDecimal total = valorTotalCotizacion == null ? BigDecimal.ZERO : valorTotalCotizacion;
+        BigDecimal comprobante = valorComp == null ? BigDecimal.ZERO : valorComp;
+        BigDecimal efectivo = ArchivoUtils.redondearDecimales(total.subtract(comprobante), 2);
+        factura.setValorEfectivo(efectivo);
+        valorComprobante = comprobante;
     }
 
     public Integer getNumeroProforma() {
@@ -3855,6 +3933,9 @@ public class Facturar extends SelectorComposer<Component> {
     }
 
     private void autorizarFacturasSRI(Factura valor) throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
+        if (AutorizarDocumentos.yaAutorizada(valor)) {
+            return;
+        }
         String folderGenerados = PATH_BASE + File.separator + amb.getAmGenerados()
                 + File.separator + new Date().getYear()
                 + File.separator + new Date().getMonth();
@@ -3939,7 +4020,7 @@ public class Facturar extends SelectorComposer<Component> {
         }
         AutorizarDocumentos autorizarDocumentos = new AutorizarDocumentos();
 
-        RespuestaSolicitud resSolicitud = autorizarDocumentos.validar(datos);
+        RespuestaSolicitud resSolicitud = autorizarDocumentos.validarConReintento(datos);
         if (resSolicitud == null || resSolicitud.getEstado() == null
                 || resSolicitud.getEstado().contains("ERROR SRI")) {
             Clients.showNotification("Servicio del SRI caido , verifique su factura en el listado de documentos y autorice",
@@ -3958,7 +4039,7 @@ public class Facturar extends SelectorComposer<Component> {
 //                }
                 try {
 
-                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(claveAccesoComprobante);
+                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(claveAccesoComprobante);
 
                     if (resComprobante != null && resComprobante.getNumeroComprobantes() != null
                             && resComprobante.getNumeroComprobantes().contains("ERROR SRI")) {
@@ -3968,9 +4049,7 @@ public class Facturar extends SelectorComposer<Component> {
                         valor.setFacMsmInfoSri(resComprobante.getNumeroComprobantes());
                         return;
                     }
-                    if (resComprobante == null || resComprobante.getAutorizaciones() == null
-                            || resComprobante.getAutorizaciones().getAutorizacion() == null
-                            || resComprobante.getAutorizaciones().getAutorizacion().isEmpty()) {
+                    if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
                         valor.setEstadosri(resSolicitud.getEstado());
                         valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA ENVIO");
                         servicioFactura.modificar(valor);
@@ -3996,10 +4075,9 @@ public class Facturar extends SelectorComposer<Component> {
                                 reenviarSRI(valor);
                             } else {
 
-                                if (!autorizacion.getMensajes().getMensaje().isEmpty()) {
-                                    texto = autorizacion.getMensajes().getMensaje().size() > 0 ? autorizacion.getMensajes().getMensaje().get(0).getMensaje() : "ERROR SIN DEFINIR " + autorizacion.getEstado();
-                                    smsInfo = autorizacion.getMensajes().getMensaje().size() > 0 ? autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() : " ERROR SIN DEFINIR " + autorizacion.getEstado();
-                                    nuevo.write(smsInfo.getBytes());
+                                texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
+                                smsInfo = AutorizarDocumentos.infoAdicionalAutorizacion(autorizacion);
+                                if (smsInfo != null && !smsInfo.isEmpty()) {
                                     nuevo.write(smsInfo.getBytes());
                                 }
 
@@ -4011,8 +4089,7 @@ public class Facturar extends SelectorComposer<Component> {
                             }
                         } else {
 
-                            valor.setFacClaveAutorizacion(claveAccesoComprobante);
-                            valor.setEstadosri(autorizacion.getEstado());
+                            AutorizarDocumentos.marcarAutorizada(valor, claveAccesoComprobante);
 //                            String fechaForm = autorizacion.getFechaAutorizacion().toGregorianCalendar().toZonedDateTime().toString();
                             Instant instant = autorizacion.getFechaAutorizacion().toGregorianCalendar().toZonedDateTime().toInstant();
                             Date date = Date.from(instant);
@@ -4055,22 +4132,13 @@ public class Facturar extends SelectorComposer<Component> {
                         }
 
                     }
-                } catch (RespuestaAutorizacionException ex) {
-                    LOG.log(Level.SEVERE, "Respuesta de autorización SRI", ex);
-                    Clients.showNotification("Servicio del SRI fuera de linea,  refresque la pantalla y vuelva a intentar",
-                            Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
-                } catch (Throwable ex) {
+                } catch (Exception ex) {
                     LOG.log(Level.SEVERE, "Error SRI al autorizar comprobante; la factura no se duplica", ex);
                     Clients.showNotification("Servicio del SRI fuera de linea,  refresque la pantalla y vuelva a intentar",
                             Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
                 }
             } else {
-                String smsInfo;
-                try {
-                    smsInfo = resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje();
-                } catch (Exception e) {
-                    smsInfo = resSolicitud.getEstado() != null ? resSolicitud.getEstado() : "SIN MENSAJE DEL SRI";
-                }
+                String smsInfo = AutorizarDocumentos.mensajesRecepcion(resSolicitud);
                 ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
                 valor.setEstadosri(resSolicitud.getEstado());
                 valor.setMensajesri(smsInfo);
@@ -4091,6 +4159,9 @@ public class Facturar extends SelectorComposer<Component> {
 
     private void reenviarSRI(@BindingParam("valor") Factura valor)
             throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
+        if (AutorizarDocumentos.yaAutorizada(valor)) {
+            return;
+        }
 
         String folderGenerados = PATH_BASE + File.separator + amb.getAmGenerados()
                 + File.separator + new Date().getYear()
@@ -4187,12 +4258,10 @@ public class Facturar extends SelectorComposer<Component> {
         }
         try {
 
-            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(claveAccesoComprobante);
+            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(claveAccesoComprobante);
             System.out.println("RespuestaComprobante " + resComprobante);
 
-            if (resComprobante == null || resComprobante.getAutorizaciones() == null
-                    || resComprobante.getAutorizaciones().getAutorizacion() == null
-                    || resComprobante.getAutorizaciones().getAutorizacion().isEmpty()) {
+            if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
                 Clients.showNotification("Servicio del SRI caido , verifique su factura en el listado de documentos y autorice",
                         Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
                 return;
@@ -4206,7 +4275,7 @@ public class Facturar extends SelectorComposer<Component> {
 //                    nuevo = new FileOutputStream(pathArchivoNoAutorizado);
 //                    nuevo.write(autorizacion.getComprobante().getBytes());
 
-                    String texto = autorizacion.getMensajes() != null ? autorizacion.getMensajes().getMensaje().get(0).getMensaje() : "";
+                    String texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
 //                    nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getMensaje().getBytes());
 //                    if (autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() != null) {
 //                        nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional().getBytes());
@@ -4219,8 +4288,7 @@ public class Facturar extends SelectorComposer<Component> {
                     System.out.println("ERROR AL ENVIAR AL SRI " + texto);
                 } else {
 
-                    valor.setFacClaveAutorizacion(claveAccesoComprobante);
-                    valor.setEstadosri(autorizacion.getEstado());
+                    AutorizarDocumentos.marcarAutorizada(valor, claveAccesoComprobante);
                     valor.setFacFechaAutorizacion(autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
 
                     /*se agrega la la autorizacion, fecha de autorizacion y se firma nuevamente*/
@@ -4261,9 +4329,7 @@ public class Facturar extends SelectorComposer<Component> {
                 }
 
             }
-        } catch (RespuestaAutorizacionException ex) {
-            LOG.log(Level.SEVERE, "Respuesta de autorización SRI en reenvío", ex);
-        } catch (Throwable ex) {
+        } catch (Exception ex) {
             LOG.log(Level.SEVERE, "Error SRI al reenviar; la factura no se duplica", ex);
             Clients.showNotification("Servicio del SRI caido , verifique su factura en el listado de documentos y autorice",
                     Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);

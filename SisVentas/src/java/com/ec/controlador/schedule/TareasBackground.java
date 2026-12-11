@@ -5,33 +5,26 @@
  */
 package com.ec.controlador.schedule;
 
-import com.ec.controlador.ListaFacturas;
 import com.ec.entidad.Factura;
 import com.ec.entidad.Tipoambiente;
 import com.ec.servicio.HelperPersistencia;
 import com.ec.servicio.ServicioFactura;
+import com.ec.servicio.ServicioSriEstructura;
 import com.ec.servicio.ServicioTipoAmbiente;
 import com.ec.untilitario.ArchivoUtils;
 import com.ec.untilitario.AutorizarDocumentos;
 import com.ec.untilitario.XAdESBESSignature;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
-import ec.gob.sri.comprobantes.util.reportes.ReporteUtil;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
 import javax.servlet.annotation.WebListener;
@@ -43,11 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.naming.NamingException;
-import javax.persistence.EntityManager;
 import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
 
 /**
  *
@@ -58,7 +47,7 @@ public class TareasBackground implements ServletContextListener {
 
     private static final Logger LOG = Logger.getLogger(TareasBackground.class.getName());
     private static final int MAX_FACTURAS_POR_CICLO = 8;
-    private static final long DELAY_ENTRE_CICLOS_SEG = 60;
+    private static final long DELAY_ENTRE_CICLOS_SEG = 5*60;
 
     private ScheduledExecutorService scheduler;
     private final AtomicBoolean cicloEnCurso = new AtomicBoolean(false);
@@ -71,6 +60,16 @@ public class TareasBackground implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         LOG.info("Aplicación iniciada. Iniciando scheduler de envío SRI...");
+        try {
+            ArchivoUtils.registrarCarpetaReportes(sce.getServletContext().getRealPath("/reportes"));
+        } catch (Throwable t) {
+            LOG.log(Level.WARNING, "No se pudo registrar carpeta de reportes", t);
+        }
+        try {
+            new ServicioSriEstructura().asegurarTablas();
+        } catch (Throwable t) {
+            LOG.log(Level.SEVERE, "No se pudo asegurar la estructura SRI al iniciar", t);
+        }
 
         ThreadFactory factory = r -> {
             Thread t = new Thread(r, "tareas-background-sri");
@@ -92,7 +91,6 @@ public class TareasBackground implements ServletContextListener {
                 LOG.log(Level.SEVERE, "Error en TareasBackground: el scheduler se mantiene activo", ex);
             } finally {
                 cicloEnCurso.set(false);
-                Thread.interrupted();
             }
         };
 
@@ -105,8 +103,9 @@ public class TareasBackground implements ServletContextListener {
             LOG.warning("ENVIO AUTOMATICO: no hay Tipoambiente configurado");
             return;
         }
-        if (!Boolean.TRUE.equals(amb.getAmEnvioSriAutomatico())) {
-            LOG.fine("ENVIO DESACTIVADO " + amb.getAmRazonSocial());
+        if (!Boolean.TRUE.equals(amb.getAmEnvioActivado())) {
+            LOG.fine("SRI automatico BLOQUEADO. am_envio_activado="
+                    + amb.getAmEnvioActivado() + " (" + amb.getAmRazonSocial() + ")");
             return;
         }
 
@@ -118,9 +117,9 @@ public class TareasBackground implements ServletContextListener {
         Date fechaFin = ArchivoUtils.recuperarFecha(new Date(), "fin");
 
         List<Factura> pendientes = limitar(
-                servicioFactura.findBetweenPendientesEnviarSRI(fechaInicio, fechaFin));
+                servicioFactura.findBetweenPendientesEnviarSRI(fechaInicio, fechaFin, MAX_FACTURAS_POR_CICLO));
         List<Factura> reenviar = limitar(
-                servicioFactura.findBetweenDevueltaPorReenviarSRI(fechaInicio, fechaFin));
+                servicioFactura.findBetweenDevueltaPorReenviarSRI(fechaInicio, fechaFin, MAX_FACTURAS_POR_CICLO));
 
         if (pendientes.isEmpty() && reenviar.isEmpty()) {
             return;
@@ -131,6 +130,9 @@ public class TareasBackground implements ServletContextListener {
 
         for (Factura items : pendientes) {
             try {
+                if (AutorizarDocumentos.yaAutorizada(items)) {
+                    continue;
+                }
                 autorizarFacturasSRI(items);
             } catch (Throwable ex) {
                 LOG.log(Level.SEVERE, "Error enviando factura "
@@ -140,6 +142,9 @@ public class TareasBackground implements ServletContextListener {
 
         for (Factura items : reenviar) {
             try {
+                if (AutorizarDocumentos.yaAutorizada(items)) {
+                    continue;
+                }
                 reenviarSRI(items);
             } catch (Throwable ex) {
                 LOG.log(Level.SEVERE, "Error reenviando factura "
@@ -175,17 +180,13 @@ public class TareasBackground implements ServletContextListener {
                 Thread.currentThread().interrupt();
             }
         }
-    }
-
-    private String mensajeSolicitud(RespuestaSolicitud resSolicitud) {
-        try {
-            return resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje();
-        } catch (Exception e) {
-            return resSolicitud.getEstado() != null ? resSolicitud.getEstado() : "SIN MENSAJE DEL SRI";
-        }
+        HelperPersistencia.close();
     }
 
     private void autorizarFacturasSRI(Factura valor) throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
+        if (AutorizarDocumentos.yaAutorizada(valor)) {
+            return;
+        }
         String folderGenerados = pathBase + File.separator + amb.getAmGenerados()
                 + File.separator + new Date().getYear()
                 + File.separator + new Date().getMonth();
@@ -250,7 +251,7 @@ public class TareasBackground implements ServletContextListener {
         byte[] datos = ArchivoUtils.ConvertirBytes(pathArchivoFirmado);
         String claveAccesoComprobante = ArchivoUtils.obtenerValorXML(f, "/*/infoTributaria/claveAcceso");
         valor.setFacClaveAcceso(claveAccesoComprobante);
-        RespuestaSolicitud resSolicitud = aut.validar(datos);
+        RespuestaSolicitud resSolicitud = aut.validarConReintento(datos);
         if (resSolicitud != null && resSolicitud.getComprobantes() != null) {
             // Autorizacion autorizacion = null;
 
@@ -262,10 +263,8 @@ public class TareasBackground implements ServletContextListener {
 //                }
                 try {
 
-                    RespuestaComprobante resComprobante = aut.autorizarComprobante(claveAccesoComprobante);
-                    if (resComprobante == null || resComprobante.getAutorizaciones() == null
-                            || resComprobante.getAutorizaciones().getAutorizacion() == null
-                            || resComprobante.getAutorizaciones().getAutorizacion().isEmpty()) {
+                    RespuestaComprobante resComprobante = aut.autorizarConReintento(claveAccesoComprobante);
+                    if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
                         valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA ENVIO");
                         servicioFactura.modificar(valor);
                         return;
@@ -286,12 +285,9 @@ public class TareasBackground implements ServletContextListener {
                                 reenviarSRI(valor);
                             } else {
 
-                                if (autorizacion.getMensajes() != null
-                                        && autorizacion.getMensajes().getMensaje() != null
-                                        && !autorizacion.getMensajes().getMensaje().isEmpty()) {
-                                    texto = autorizacion.getMensajes().getMensaje().size() > 0 ? autorizacion.getMensajes().getMensaje().get(0).getMensaje() : "ERROR SIN DEFINIR " + autorizacion.getEstado();
-                                    smsInfo = autorizacion.getMensajes().getMensaje().size() > 0 ? autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() : " ERROR SIN DEFINIR " + autorizacion.getEstado();
-                                    nuevo.write(smsInfo.getBytes());
+                                texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
+                                smsInfo = AutorizarDocumentos.infoAdicionalAutorizacion(autorizacion);
+                                if (smsInfo != null && !smsInfo.isEmpty()) {
                                     nuevo.write(smsInfo.getBytes());
                                 }
 
@@ -303,8 +299,7 @@ public class TareasBackground implements ServletContextListener {
                             }
                         } else {
 
-                            valor.setFacClaveAutorizacion(claveAccesoComprobante);
-                            valor.setEstadosri(autorizacion.getEstado());
+                            AutorizarDocumentos.marcarAutorizada(valor, claveAccesoComprobante);
 //                            String fechaForm = autorizacion.getFechaAutorizacion().toGregorianCalendar().toZonedDateTime().toString();
                             Instant instant = autorizacion.getFechaAutorizacion().toGregorianCalendar().toZonedDateTime().toInstant();
                             Date date = Date.from(instant);
@@ -322,11 +317,11 @@ public class TareasBackground implements ServletContextListener {
 
                     }
                     }
-                } catch (RespuestaAutorizacionException ex) {
-                    Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
+                } catch (Exception ex) {
+                    Logger.getLogger(TareasBackground.class.getName()).log(Level.SEVERE, "autorizarFacturasSRI", ex);
                 }
             } else {
-                String smsInfo = mensajeSolicitud(resSolicitud);
+                String smsInfo = AutorizarDocumentos.mensajesRecepcion(resSolicitud);
                 ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
                 valor.setEstadosri(resSolicitud.getEstado());
                 valor.setMensajesri(smsInfo);
@@ -342,6 +337,9 @@ public class TareasBackground implements ServletContextListener {
 
     private void reenviarSRI(Factura valor)
             throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
+        if (AutorizarDocumentos.yaAutorizada(valor)) {
+            return;
+        }
 
         String folderGenerados = pathBase + File.separator + amb.getAmGenerados()
                 + File.separator + new Date().getYear()
@@ -426,10 +424,8 @@ public class TareasBackground implements ServletContextListener {
             Thread.currentThread().interrupt();
         }
         try {
-            RespuestaComprobante resComprobante = aut.autorizarComprobante(claveAccesoComprobante);
-            if (resComprobante == null || resComprobante.getAutorizaciones() == null
-                    || resComprobante.getAutorizaciones().getAutorizacion() == null
-                    || resComprobante.getAutorizaciones().getAutorizacion().isEmpty()) {
+            RespuestaComprobante resComprobante = aut.autorizarConReintento(claveAccesoComprobante);
+            if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
                 valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA REENVIO");
                 servicioFactura.modificar(valor);
                 return;
@@ -443,12 +439,7 @@ public class TareasBackground implements ServletContextListener {
 //                    nuevo = new FileOutputStream(pathArchivoNoAutorizado);
 //                    nuevo.write(autorizacion.getComprobante().getBytes());
 
-                    String texto = "";
-                    if (autorizacion.getMensajes() != null
-                            && autorizacion.getMensajes().getMensaje() != null
-                            && !autorizacion.getMensajes().getMensaje().isEmpty()) {
-                        texto = autorizacion.getMensajes().getMensaje().get(0).getMensaje();
-                    }
+                    String texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
 //                    nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getMensaje().getBytes());
 //                    if (autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() != null) {
 //                        nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional().getBytes());
@@ -459,94 +450,21 @@ public class TareasBackground implements ServletContextListener {
                     System.out.println("ERROR AL ENVIAR AL SRI " + texto);
                 } else {
 
-                    valor.setFacClaveAutorizacion(claveAccesoComprobante);
-                    valor.setEstadosri(autorizacion.getEstado());
+                    AutorizarDocumentos.marcarAutorizada(valor, claveAccesoComprobante);
                     valor.setFacFechaAutorizacion(autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
 
                     /*se agrega la la autorizacion, fecha de autorizacion y se firma nuevamente*/
                     archivoEnvioCliente = aut.generaXMLFactura(valor, amb, foldervoAutorizado, nombreArchivoXML, Boolean.TRUE, autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
-                    XAdESBESSignature.firmar(archivoEnvioCliente,
-                            nombreArchivoXML,
-                            amb.getAmClaveAccesoSri(),
-                            amb, foldervoAutorizado);
-
                     fEnvio = new File(archivoEnvioCliente);
                 }
 
-//                System.out.println("PATH DEL ARCHIVO PARA ENVIAR AL CLIENTE " + archivoEnvioCliente);
-//                ArchivoUtils.reporteGeneralPdfMail(archivoEnvioCliente.replace(".xml", ".pdf"), valor.getFacNumero(), "FACT");
-//                ArchivoUtils.zipFile(fEnvio, archivoEnvioCliente);
-                /*GUARDA EL PATH PDF CREADO*/
-                valor.setFacpath(archivoEnvioCliente.replace(".xml", ".pdf"));
+                if (archivoEnvioCliente != null && !archivoEnvioCliente.isEmpty()) {
+                    valor.setFacpath(archivoEnvioCliente.replace(".xml", ".pdf"));
+                }
                 servicioFactura.modificar(valor);
-                /*envia el mail*/
-
-//                String[] attachFiles = new String[2];
-//                attachFiles[0] = archivoEnvioCliente.replace(".xml", ".pdf");
-//                attachFiles[1] = archivoEnvioCliente.replace(".xml", ".xml");
-//                MailerClass mail = new MailerClass();
-//                if (valor.getIdCliente().getCliCorreo() != null) {
-//                    mail.sendMailSimple(valor.getIdCliente().getCliCorreo(),
-//                            attachFiles,
-//                            "FACTURA ELECTRONICA",
-//                            valor.getFacClaveAcceso(),
-//                            valor.getFacNumeroText(),
-//                            valor.getFacTotal(),
-//                            valor.getIdCliente().getCliNombre());
-//                }
             }
-        } catch (RespuestaAutorizacionException ex) {
-            Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
-        }
-
-    }
-
-    public static void reporteGeneralPdfMail(String pathPDF, Integer numeroFactura, String tipo) throws JRException, IOException, ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException, NamingException {
-        EntityManager emf = HelperPersistencia.getEMF();
-        Connection con = null;
-        try {
-            emf.getTransaction().begin();
-            con = emf.unwrap(Connection.class);
-            String reportPath = ReporteUtil.class.getResource("/reportes/factura.jasper").getPath();
-//            String reportPath = "";
-//            emf.getTransaction().begin();
-//            con = emf.unwrap(Connection.class);
-//            if (tipo.contains("FACT")) {
-//                reportPath = reportFile + File.separator + "factura.jasper";
-//            } else if (tipo.contains("NCRE")) {
-//                reportPath = reportFile + File.separator + "notacr.jasper";
-//            } else if (tipo.contains("RET")) {
-//                reportPath = reportFile + File.separator + "retencion.jasper";
-//            } else if (tipo.contains("GUIA")) {
-//                reportPath = reportFile + File.separator + "guia.jasper";
-//            }
-
-            Map<String, Object> parametros = new HashMap<String, Object>();
-
-            //  parametros.put("codUsuario", String.valueOf(credentialLog.getAdUsuario().getCodigoUsuario()));
-            parametros.put("numfactura", numeroFactura);
-
-            if (con != null) {
-                System.out.println("Conexión Realizada Correctamenteeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
-            }
-            FileInputStream is = null;
-            is = new FileInputStream(reportPath);
-
-//                byte[] buf = JasperRunManager.runReportToPdf(is, parametros, con);
-            JasperPrint print = JasperFillManager.fillReport(reportPath, parametros, con);
-            JasperExportManager.exportReportToPdfFile(print, pathPDF);
-        } catch (FileNotFoundException e) {
-            System.out.println("Error en generar el reporte file " + e.getMessage());
-        } catch (JRException e) {
-            System.out.println("Error en generar el reporte JRE  " + e.getMessage());
-        } finally {
-            if (con != null) {
-                con.close();
-            }
-            if (emf != null) {
-                emf.close();
-                System.out.println("cerro entity");
-            }
+        } catch (Exception ex) {
+            Logger.getLogger(TareasBackground.class.getName()).log(Level.SEVERE, "reenviarSRI", ex);
         }
 
     }

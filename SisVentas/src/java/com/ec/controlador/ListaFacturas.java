@@ -19,7 +19,6 @@ import com.ec.untilitario.MailerClass;
 import com.ec.untilitario.ParamFactura;
 import com.ec.untilitario.ParametroLote;
 import com.ec.untilitario.XAdESBESSignature;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
@@ -599,6 +598,19 @@ public class ListaFacturas {
 
     }
 
+    private List<Integer> idsFacturasEnPantalla() {
+        List<Integer> ids = new ArrayList<Integer>();
+        if (lstFacturas == null) {
+            return ids;
+        }
+        for (Factura factura : lstFacturas) {
+            if (factura != null && factura.getIdFactura() != null) {
+                ids.add(factura.getIdFactura());
+            }
+        }
+        return ids;
+    }
+
     private void pendientesSRIEnv() {
         lstFacturas = servicioFactura.findBetweenPendientesEnviarSRI(fechainicio, fechafin);
     }
@@ -617,13 +629,13 @@ public class ListaFacturas {
             throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
 
         try {
-            ParametroLote valor = new ParametroLote(fechainicio, fechafin);
+            ParametroLote valor = new ParametroLote(fechainicio, fechafin, idsFacturasEnPantalla());
             final HashMap<String, ParametroLote> map = new HashMap<String, ParametroLote>();
 
             map.put("valor", valor);
             org.zkoss.zul.Window window = (org.zkoss.zul.Window) Executions.createComponents(
                     "/venta/autorizalote.zul", null, map);
-            window.doModal();
+            window.doOverlapped();
             consultarFacturaFecha();
         } catch (Exception e) {
             Messagebox.show("Error " + e.toString(), "Atención", Messagebox.OK, Messagebox.INFORMATION);
@@ -637,14 +649,13 @@ public class ListaFacturas {
             throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
 
         try {
-            ParametroLote valor = new ParametroLote(fechainicio, fechafin);
+            ParametroLote valor = new ParametroLote(fechainicio, fechafin, idsFacturasEnPantalla());
             final HashMap<String, ParametroLote> map = new HashMap<String, ParametroLote>();
 
             map.put("valor", valor);
             org.zkoss.zul.Window window = (org.zkoss.zul.Window) Executions.createComponents(
                     "/venta/reenvialote.zul", null, map);
-            window.doModal();
-            consultarFacturaFecha();
+            window.doOverlapped();
         } catch (Exception e) {
             Messagebox.show("Error " + e.toString(), "Atención", Messagebox.OK, Messagebox.INFORMATION);
         }
@@ -652,6 +663,9 @@ public class ListaFacturas {
     }
 
     private void autorizarFacturasSRI(Factura valor) throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
+        if (AutorizarDocumentos.yaAutorizada(valor)) {
+            return;
+        }
         String folderGenerados = PATH_BASE + File.separator + amb.getAmGenerados()
                 + File.separator + new Date().getYear()
                 + File.separator + new Date().getMonth();
@@ -735,7 +749,7 @@ public class ListaFacturas {
             LOG.log(Level.WARNING, "No se pudo persistir la clave de acceso antes de enviar al SRI", ex);
         }
         AutorizarDocumentos autorizarDocumentos = new AutorizarDocumentos();
-        RespuestaSolicitud resSolicitud = autorizarDocumentos.validar(datos);
+        RespuestaSolicitud resSolicitud = autorizarDocumentos.validarConReintento(datos);
 
         if (resSolicitud == null || resSolicitud.getEstado() == null
                 || resSolicitud.getEstado().contains("ERROR SRI")) {
@@ -751,7 +765,7 @@ public class ListaFacturas {
 
                 try {
 
-                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(claveAccesoComprobante);
+                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(claveAccesoComprobante);
                     if (esErrorConexionSri(resComprobante)) {
                         Clients.showNotification("Ocurrio un error en el SRI o esta temporalmente suspendido refresque la pantalla y reenvie ",
                                 Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
@@ -759,9 +773,7 @@ public class ListaFacturas {
                         servicioFactura.modificar(valor);
                         return;
                     }
-                    if (resComprobante == null || resComprobante.getAutorizaciones() == null
-                            || resComprobante.getAutorizaciones().getAutorizacion() == null
-                            || resComprobante.getAutorizaciones().getAutorizacion().isEmpty()) {
+                    if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
                         valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA ENVIO");
                         servicioFactura.modificar(valor);
                         return;
@@ -781,12 +793,9 @@ public class ListaFacturas {
                             String texto = "Sin Identificar el error";
                             String smsInfo = "Sin identificar el error";
 
-                            if (autorizacion.getMensajes() != null
-                                    && autorizacion.getMensajes().getMensaje() != null
-                                    && !autorizacion.getMensajes().getMensaje().isEmpty()) {
-                                texto = autorizacion.getMensajes().getMensaje().size() > 0 ? autorizacion.getMensajes().getMensaje().get(0).getMensaje() : "ERROR SIN DEFINIR " + autorizacion.getEstado();
-                                smsInfo = autorizacion.getMensajes().getMensaje().size() > 0 ? autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() : " ERROR SIN DEFINIR " + autorizacion.getEstado();
-                                nuevo.write(smsInfo.getBytes());
+                            texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
+                            smsInfo = AutorizarDocumentos.infoAdicionalAutorizacion(autorizacion);
+                            if (smsInfo != null && !smsInfo.isEmpty()) {
                                 nuevo.write(smsInfo.getBytes());
                             }
 
@@ -797,8 +806,7 @@ public class ListaFacturas {
                             servicioFactura.modificar(valor);
                         } else {
 
-                            valor.setFacClaveAutorizacion(claveAccesoComprobante);
-                            valor.setEstadosri(autorizacion.getEstado());
+                            AutorizarDocumentos.marcarAutorizada(valor, claveAccesoComprobante);
 //                            String fechaForm = autorizacion.getFechaAutorizacion().toGregorianCalendar().toZonedDateTime().toString();
                             Instant instant = autorizacion.getFechaAutorizacion().toGregorianCalendar().toZonedDateTime().toInstant();
                             Date date = Date.from(instant);
@@ -841,16 +849,14 @@ public class ListaFacturas {
                         }
 
                     }
-                } catch (RespuestaAutorizacionException ex) {
-                    LOG.log(Level.SEVERE, "Respuesta de autorización SRI", ex);
-                } catch (Throwable ex) {
+                } catch (Exception ex) {
                     LOG.log(Level.SEVERE, "Error SRI al autorizar comprobante; no se duplica la factura", ex);
                     Clients.showNotification("Ocurrio un error en el SRI o esta temporalmente suspendido refresque la pantalla y reenvie ",
                             Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
                 }
             } else {
 
-                String smsInfo = mensajeSolicitudSri(resSolicitud);
+                String smsInfo = AutorizarDocumentos.mensajesRecepcion(resSolicitud);
                 ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
                 valor.setEstadosri(resSolicitud.getEstado());
                 valor.setMensajesri(smsInfo);
@@ -1008,7 +1014,7 @@ public class ListaFacturas {
 
         try {
             AutorizarDocumentos autorizarDocumentos = new AutorizarDocumentos();
-            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(claveAccesoComprobante);
+            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(claveAccesoComprobante);
 
             if (esErrorConexionSri(resComprobante)) {
                 Clients.showNotification("Ocurrio un error en el SRI o esta temporalmente suspendido,  refresca la pantalla y reenvie ",
@@ -1019,76 +1025,73 @@ public class ListaFacturas {
                 servicioFactura.modificar(valor);
                 return;
             }
-            if (resComprobante == null || resComprobante.getAutorizaciones() == null
-                    || resComprobante.getAutorizaciones().getAutorizacion() == null) {
+            if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
                 Clients.showNotification("No se encontro el documento, presione el boton enviar,   refresca la pantalla y reenvie ",
                         Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
-                return;
-            }
-
-            if (resComprobante.getAutorizaciones().getAutorizacion().isEmpty()) {
                 valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA REENVIO");
                 servicioFactura.modificar(valor);
                 return;
             }
             for (Autorizacion autorizacion : resComprobante.getAutorizaciones().getAutorizacion()) {
-                FileOutputStream nuevo = null;
 
-                /*CREA EL ARCHIVO XML AUTORIZADO*/
-                if (!autorizacion.getEstado().equals("AUTORIZADO")) {
-
-                    String texto = autorizacion.getMensajes() != null ? autorizacion.getMensajes().getMensaje().get(0).getMensaje() : "";
-
+                if (!"AUTORIZADO".equals(autorizacion.getEstado())) {
+                    String texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
                     valor.setMensajesri(texto);
-                    servicioFactura.modificar(valor);
-                    System.out.println("ERROR AL ENVIAR AL SRI " + texto);
-                } else {
-
-                    valor.setFacClaveAutorizacion(claveAccesoComprobante);
                     valor.setEstadosri(autorizacion.getEstado());
-                    valor.setFacFechaAutorizacion(autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
-
-                    /*se agrega la la autorizacion, fecha de autorizacion y se firma nuevamente*/
-                    archivoEnvioCliente = aut.generaXMLFactura(valor, amb, foldervoAutorizado, nombreArchivoXML, Boolean.TRUE, autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
-                    XAdESBESSignature.firmar(archivoEnvioCliente,
-                            nombreArchivoXML,
-                            amb.getAmClaveAccesoSri(),
-                            amb, foldervoAutorizado);
-
-                    fEnvio = new File(archivoEnvioCliente);
+                    servicioFactura.modificar(valor);
+                    Clients.showNotification(texto,
+                            Clients.NOTIFICATION_TYPE_WARNING, null, "middle_center", 5000, true);
+                    continue;
                 }
 
-//                System.out.println("PATH DEL ARCHIVO PARA ENVIAR AL CLIENTE " + archivoEnvioCliente);
-                ArchivoUtils.reporteGeneralPdfMail(archivoEnvioCliente.replace(".xml", ".pdf"), valor.getFacNumero(), "FACT");
-//                ArchivoUtils.zipFile(fEnvio, archivoEnvioCliente);
-                /*GUARDA EL PATH PDF CREADO*/
+                AutorizarDocumentos.marcarAutorizada(valor, claveAccesoComprobante);
+                valor.setFacFechaAutorizacion(autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
+
+                archivoEnvioCliente = aut.generaXMLFactura(valor, amb, foldervoAutorizado, nombreArchivoXML, Boolean.TRUE, autorizacion.getFechaAutorizacion().toGregorianCalendar().getTime());
+                XAdESBESSignature.firmar(archivoEnvioCliente,
+                        nombreArchivoXML,
+                        amb.getAmClaveAccesoSri(),
+                        amb, foldervoAutorizado);
+
+                if (archivoEnvioCliente == null || archivoEnvioCliente.trim().isEmpty()) {
+                    servicioFactura.modificar(valor);
+                    continue;
+                }
+
+                fEnvio = new File(archivoEnvioCliente);
+                try {
+                    ArchivoUtils.reporteGeneralPdfMail(archivoEnvioCliente.replace(".xml", ".pdf"), valor.getFacNumero(), "FACT");
+                } catch (Exception exPdf) {
+                    LOG.log(Level.WARNING, "No se pudo generar el PDF al reenviar " + valor.getFacNumeroText(), exPdf);
+                }
                 valor.setFacpath(archivoEnvioCliente.replace(".xml", ".pdf"));
                 servicioFactura.modificar(valor);
-                /*envia el mail*/
 
-                String[] attachFiles = new String[2];
-                attachFiles[0] = archivoEnvioCliente.replace(".xml", ".pdf");
-                attachFiles[1] = archivoEnvioCliente.replace(".xml", ".xml");
-                MailerClass mail = new MailerClass();
-                if (valor.getIdCliente().getCliClave() == null) {
-                    Cliente mod = valor.getIdCliente();
-                    mod.setCliClave(ArchivoUtils.generaraClaveTemporal());
-                    servicioCliente.modificar(mod);
-                }
-                if (valor.getIdCliente().getCliCorreo() != null) {
-                    mail.sendMailSimple(valor.getIdCliente().getCliCorreo(),
-                            attachFiles,
-                            "FACTURA ELECTRONICA",
-                            valor.getFacClaveAcceso(),
-                            valor.getFacNumeroText(),
-                            valor.getFacTotal(),
-                            valor.getIdCliente().getCliNombre());
+                try {
+                    String[] attachFiles = new String[2];
+                    attachFiles[0] = archivoEnvioCliente.replace(".xml", ".pdf");
+                    attachFiles[1] = archivoEnvioCliente.replace(".xml", ".xml");
+                    MailerClass mail = new MailerClass();
+                    if (valor.getIdCliente() != null && valor.getIdCliente().getCliClave() == null) {
+                        Cliente mod = valor.getIdCliente();
+                        mod.setCliClave(ArchivoUtils.generaraClaveTemporal());
+                        servicioCliente.modificar(mod);
+                    }
+                    if (valor.getIdCliente() != null && valor.getIdCliente().getCliCorreo() != null) {
+                        mail.sendMailSimple(valor.getIdCliente().getCliCorreo(),
+                                attachFiles,
+                                "FACTURA ELECTRONICA",
+                                valor.getFacClaveAcceso(),
+                                valor.getFacNumeroText(),
+                                valor.getFacTotal(),
+                                valor.getIdCliente().getCliNombre());
+                    }
+                } catch (Exception exMail) {
+                    LOG.log(Level.WARNING, "No se pudo enviar el correo al reenviar " + valor.getFacNumeroText(), exMail);
                 }
 
             }
-        } catch (RespuestaAutorizacionException ex) {
-            LOG.log(Level.SEVERE, "Respuesta de autorización SRI en reenvío", ex);
-        } catch (Throwable ex) {
+        } catch (Exception ex) {
             LOG.log(Level.SEVERE, "Error SRI al reenviar; no se duplica la factura", ex);
             Clients.showNotification("Ocurrio un error en el SRI o esta temporalmente suspendido,  refresca la pantalla y reenvie ",
                     Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
@@ -1100,14 +1103,6 @@ public class ListaFacturas {
         return resComprobante != null
                 && resComprobante.getNumeroComprobantes() != null
                 && resComprobante.getNumeroComprobantes().contains("ERROR SRI");
-    }
-
-    private String mensajeSolicitudSri(RespuestaSolicitud resSolicitud) {
-        try {
-            return resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje();
-        } catch (Exception e) {
-            return resSolicitud.getEstado() != null ? resSolicitud.getEstado() : "SIN MENSAJE DEL SRI";
-        }
     }
 
     public Date getFechainicio() {
@@ -1540,7 +1535,7 @@ public class ListaFacturas {
                 folderGen.mkdirs();
             }
             AutorizarDocumentos autorizarDocumentos = new AutorizarDocumentos();
-            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(valor.getFacClaveAcceso());
+            RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(valor.getFacClaveAcceso());
             if (esErrorConexionSri(resComprobante)) {
                 Clients.showNotification("Ocurrio un error en el SRI o esta temporalmente suspendido refresque la pantalla y reenvie ",
                         Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
@@ -1582,12 +1577,8 @@ public class ListaFacturas {
                     /*envia el mail*/
                 }
             }
-        } catch (RespuestaAutorizacionException ex) {
-            Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex) {
-            Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
         } catch (Exception ex) {
-            Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, "verificarFactura", ex);
         }
     }
 
@@ -1680,6 +1671,46 @@ public class ListaFacturas {
             }
         } catch (FileNotFoundException e) {
             System.out.println("ERROR AL DESCARGAR EL ARCHIVO" + e.getMessage());
+        }
+    }
+
+    @Command
+    public void exportarFacturaXML(@BindingParam("valor") Factura valor) throws JRException, IOException, NamingException, SQLException {
+        try {
+            FileOutputStream out = null;
+            SimpleDateFormat formato = new SimpleDateFormat("dd-MM-yyyy");
+
+            StringBuilder build = new StringBuilder();
+            String foldervoAutorizado = PATH_BASE + File.separator + amb.getAmAutorizados()
+                    + File.separator + new Date().getYear()
+                    + File.separator + new Date().getMonth();
+
+            AutorizarDocumentos aut = new AutorizarDocumentos();
+
+            /*Ubicacion del archivo firmado para obtener la informacion*/
+
+ /*PARA CREAR EL ARCHIVO XML FIRMADO*/
+            String nombreArchivoXML = File.separator + "FACTXML-"
+                    + valor.getCodestablecimiento()
+                    + valor.getPuntoemision()
+                    + valor.getFacNumeroText() + ".xml";
+
+
+            /*RUTAS FINALES DE,LOS ARCHIVOS XML FIRMADOS Y AUTORIZADOS*/
+            String archivoEnvioCliente = "";
+
+            archivoEnvioCliente = aut.generaXMLFactura(valor, amb, foldervoAutorizado, nombreArchivoXML, Boolean.TRUE, valor.getFacFechaAutorizacion() == null ? new Date() : valor.getFacFechaAutorizacion());
+//String pathArchivoSalida = "D:\\";
+            //   out = new FileOutputStream(archivoEnvioCliente);
+            //out.write(build.toString().getBytes());
+            //GRABA DATOS EN FACTURA//
+            File dosfile = new File(archivoEnvioCliente);
+            if (dosfile.exists()) {
+                FileInputStream inputStream = new FileInputStream(dosfile);
+                Filedownload.save(inputStream, new MimetypesFileTypeMap().getContentType(dosfile), dosfile.getName());
+            }
+        } catch (IOException e) {
+            Messagebox.show("Error " + e.toString(), "Atención", Messagebox.OK, Messagebox.INFORMATION);
         }
     }
 

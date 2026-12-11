@@ -1,5 +1,6 @@
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
-<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>  
+<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/theme.css?v1"?>  
 <?page title="PORTAL DE FACTURAS" contentType="text/html;charset=UTF-8"?>
 <zk contentStyle="overflow:auto" >
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>  
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
-<?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css?v27"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 
@@ -19,130 +19,94 @@
             </tabs>
             <tabpanels >
                 
-                <tabpanel   class="factura" >                    
-                 
-
-                    <div class="factura_header">
-                        <div class="fact_row">
-                            <div class="wrapper_data">
-                                <div class="wrapper_input">
-                                    <span>Estado:</span>
-                                    <combobox  
-                                        width="100%"         
-                                        class="  textoFechaDateBox"      
-                                        selectedItem="@bind(vm.estadoBusqueda)"     
-                                        readonly="true"  
-                                    >
-                                        <comboitem label="TODO" value="TODO" />
-                                        <comboitem label="PENDIENTE" value="PE" />
-                                        <comboitem label="PAGADO" value="PA" />
-                                    </combobox>
-                                    <!--<div class="fa-solid fa-chevron-down icon"></div>-->
-                                </div>
-                                <div class="wrapper_input">
-                                    <span>Inicio:</span>
-                                    <datebox 
-                                        value="@bind(vm.fechainicio)" 
-                                        compact="true" 
-                                        readonly="true" 
-                                        buttonVisible="true" 
-                                        class="input_date"
-                                        lenient="true" 
-                                        format="dd/MM/yyyy " 
-                                        constraint="no empty: Ingrese la fecha"
-                                    /> 
-                                    <div class="fa-solid fa-calendar icon" />                                 
-                                </div>
-                                <div class="wrapper_input">
-                                    <span>Fin:</span>
-                                    <datebox 
-                                        value="@bind(vm.fechafin)" 
-                                        compact="true" 
-                                        readonly="true" 
-                                        buttonVisible="true" 
-                                        class="input_date"
-                                        lenient="true" 
-                                        format="dd/MM/yyyy" 
-                                        constraint="no empty: Ingrese la fecha"
-                                    />
-                                    <div class="fa-solid fa-calendar icon" />
-                                </div>
+                <tabpanel   class="factura lista_facturas" >                    
+                    <div class="factura_header lista_facturas_toolbar">
+                        <div class="lf_panel lf_toolbar_line">
+                            <div class="wrapper_input lf_field lf_field_estado">
+                                <span>Estado</span>
+                                <combobox width="60px"
+                                    class="textoFechaDateBox lf_combo"
+                                    selectedItem="@bind(vm.estadoBusqueda)"
+                                    readonly="true">
+                                    <comboitem label="TODO" value="TODO" />
+                                    <comboitem label="PENDIENTE" value="PE" />
+                                    <comboitem label="PAGADO" value="PA" />
+                                </combobox>
                             </div>
-                            <div class="wrapper_data">
-                                <button 
-                                    class="fa-solid fa-magnifying-glass btn_fact btn_primary"
-                                    onClick="@command('buscarEstado')"  
-                                    tooltiptext="Buscar facturas por estado"
-                                >
-                                    Buscar por estado
-                                </button>
-                                <button 
-                                    class="fa-solid fa-magnifying-glass btn_fact btn_primary"
-                                    onClick="@command('buscarFechas')"  
-                                    tooltiptext="Buscar facturas por fecha"
-                                >
-                                    Buscar por fecha
-                                </button>
+                            <div class="wrapper_input lf_field">
+                                <span>Inicio</span>
+                                <datebox
+                                    value="@bind(vm.fechainicio)"
+                                    compact="true"
+                                    readonly="true"
+                                    buttonVisible="true"
+                                    class="lf_date"
+                                    lenient="true"
+                                    format="dd/MM/yyyy"
+                                    constraint="no empty: Ingrese la fecha" />
                             </div>
-                        </div>
-                        <div class="fact_row">
-                            <div class="wrapper_data">
-                                <button 
-                                    class="fa-solid fa-magnifying-glass btn_fact btn_base"
-                                    label="PEN-SRI"
-                                    onClick="@command('buscarPendientesEnvSRI')" 
-                                    tooltiptext="Buscar facturas pendientes para enviar al SRI"
-                                >
-                                    Pendientes por autorizar
-                                </button>
-                                <button 
-                                    image="/iconos/sri24x24.png"
-                                    class="btn_fact btn_base"
-                                    label="AUT-LOTE"
-                                    onClick="@command('autorizarEnLote')" 
-                                    tooltiptext="Autorizar facturas en lote"
-                                >
-                                    Autorizar Facturas en Lote
-                                </button>
-                                <button 
-                                    image="/iconos/sri24x24.png"
-                                    class="btn_fact btn_base"
-                                    label="Reenviar Facturas"
-                                    onClick="@command('buscarDevueltaSRIReenvio')" 
-                                    tooltiptext="Buscar facturas pendientes para enviar al SRI"
-                                >
-                                    Reenviar Facturas
-                                </button>
+                            <div class="wrapper_input lf_field">
+                                <span>Fin</span>
+                                <datebox
+                                    value="@bind(vm.fechafin)"
+                                    compact="true"
+                                    readonly="true"
+                                    buttonVisible="true"
+                                    class="lf_date"
+                                    lenient="true"
+                                    format="dd/MM/yyyy"
+                                    constraint="no empty: Ingrese la fecha" />
                             </div>
-                            <div class="wrapper_data">
-                                <button 
-                                    image="/iconos/sri24x24.png"
-                                    class="btn_fact btn_base"
-                                    label="REEN-LOTE"
-                                    onClick="@command('reenviarEnLote')" 
-                                    tooltiptext="Autorizar facturas en lote"
-                                >
-                                    Reenviar Lote de Factura
-                                </button>
-                                <button 
-                                    class="fa-solid fa-magnifying-glass btn_fact btn_alert"
-                                    onClick="@command('buscarDevueltaSRIPorCorregir')" 
-                                    tooltiptext="Buscar facturas pendientes para enviar al SRI"
-                                    label="Facturas Devueltas por Corregir"
-                                />
-                                <button 
-                                    class="fa-solid fa-file-excel btn_fact btn_access"
-                                    onClick="@command('exportListboxToExcel')"  
-                                    tooltiptext="Descargar"
-                                    label="Descargar Registros de Factura"
-                                />
-                                <button 
-                                    class="fa-solid fa-file-excel btn_fact btn_access"
-                                    onClick="@command('generarZip')"  
-                                    tooltiptext="ZIP"
-                                    label="Descargar ZIP facturas"
-                                />
-                            </div>
+                            <button
+                                class="fa-solid fa-magnifying-glass btn_fact lf_btn lf_btn_primary"
+                                onClick="@command('buscarEstado')"
+                                tooltiptext="Buscar facturas por estado"
+                                label="Por estado" />
+                            <button
+                                class="fa-solid fa-magnifying-glass btn_fact lf_btn lf_btn_primary"
+                                onClick="@command('buscarFechas')"
+                                tooltiptext="Buscar facturas por fecha"
+                                label="Por fecha" />
+                            <span class="lf_sep" />
+                            <button
+                                class="btn_fact lf_btn lf_btn_secondary"
+                                onClick="@command('buscarPendientesEnvSRI')"
+                                tooltiptext="Buscar facturas pendientes para enviar al SRI"
+                                label="Pendientes" />
+                            <button
+                                image="/iconos/sri24x24.png"
+                                class="btn_fact lf_btn lf_btn_secondary"
+                                onClick="@command('autorizarEnLote')"
+                                tooltiptext="Autorizar facturas en lote"
+                                label="Autorizar lote" />
+                            <button
+                                class="btn_fact lf_btn lf_btn_secondary"
+                                onClick="@command('buscarDevueltaSRIPorCorregir')"
+                                tooltiptext="Buscar facturas pendientes para enviar al SRI"
+                                label="Devueltas por corregir" />
+                            <button
+                                image="/iconos/sri24x24.png"
+                                class="btn_fact lf_btn lf_btn_secondary"
+                                onClick="@command('buscarDevueltaSRIReenvio')"
+                                tooltiptext="Buscar facturas pendientes para enviar al SRI"
+                                label="Reenviar" />
+                            <button
+                                image="/iconos/sri24x24.png"
+                                class="btn_fact lf_btn lf_btn_secondary"
+                                onClick="@command('reenviarEnLote')"
+                                tooltiptext="Autorizar facturas en lote"
+                                label="Reenviar lote" />
+                            <span class="lf_sep" />
+                            <button
+                                class="fa-solid fa-file-excel btn_fact lf_btn lf_btn_success"
+                                onClick="@command('exportListboxToExcel')"
+                                tooltiptext="Descargar"
+                                label="Excel" />
+                            <button
+                                class="fa-solid fa-file-excel btn_fact lf_btn lf_btn_success"
+                                onClick="@command('generarZip')"
+                                tooltiptext="ZIP"
+                                label="ZIP" />
                         </div>
                     </div>
 
@@ -196,6 +160,7 @@
                                     
                                 <listheader   label="" align="rigth" />
                                 <listheader  label="" align="rigth" />                                 
+                                <listheader   label="" align="rigth" />        
                                 <listheader   label="" align="rigth" />        
                                 <listheader   label="" align="rigth" />        
                                 <listheader   label="" align="rigth" />        
@@ -442,6 +407,13 @@
                                                class="btn-secondary btn-sm "       
                                                tooltiptext="Reenviar correo electronico"/>
                                     </listcell> 
+                                     <listcell  zclass = "mycss-listcell" >   
+                                        <image src="/iconos/xml.png"   
+                                               height="30px"  
+                                               onClick="@command('exportarFacturaXML',valor=each)" 
+                                               class="btn-secondary btn-sm "       
+                                               tooltiptext="Descargar XML"/>
+                                    </listcell>
                                     <!--                                    <listcell  zclass = "mycss-listcell" >   
                                         <image src="/iconos/email.png"   
                                                height="30px"  

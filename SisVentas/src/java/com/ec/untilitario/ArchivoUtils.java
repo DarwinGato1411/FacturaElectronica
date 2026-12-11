@@ -117,6 +117,31 @@ import okhttp3.tls.HandshakeCertificates;
 
 public class ArchivoUtils {
 
+    private static volatile String carpetaReportes;
+
+    public static void registrarCarpetaReportes(String path) {
+        if (path != null && !path.trim().isEmpty()) {
+            carpetaReportes = path;
+        }
+    }
+
+    private static String rutaCarpetaReportes() {
+        if (carpetaReportes != null) {
+            return carpetaReportes;
+        }
+        try {
+            if (Executions.getCurrent() != null && Executions.getCurrent().getDesktop() != null) {
+                String real = Executions.getCurrent().getDesktop().getWebApp().getRealPath("/reportes");
+                if (real != null) {
+                    carpetaReportes = real;
+                    return real;
+                }
+            }
+        } catch (Exception ignore) {
+        }
+        return "reportes";
+    }
+
     static final String certGestDoc = "-----BEGIN CERTIFICATE-----\n"
             + "MIIGSDCCBTCgAwIBAgIRAL4KUQSq2Sk7oMxcw/7dkUIwDQYJKoZIhvcNAQELBQAw\n"
             + "TDELMAkGA1UEBhMCTFYxDTALBgNVBAcTBFJpZ2ExETAPBgNVBAoTCEdvR2V0U1NM\n"
@@ -550,12 +575,11 @@ public class ArchivoUtils {
         return "";
     }
 
-    public static void reporteGeneralPdfMail(String pathPDF, Integer numeroFactura, String tipo) throws JRException, IOException, ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException, NamingException {
+    public static synchronized void reporteGeneralPdfMail(String pathPDF, Integer numeroFactura, String tipo) throws JRException, IOException, ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException, NamingException {
         EntityManager emf = HelperPersistencia.getEMF();
         Connection con = null;
         try {
-            String reportFile = Executions.getCurrent().getDesktop().getWebApp()
-                    .getRealPath("/reportes");
+            String reportFile = rutaCarpetaReportes();
             String reportPath = "";
             emf.getTransaction().begin();
             con = emf.unwrap(Connection.class);
@@ -578,22 +602,22 @@ public class ArchivoUtils {
                 System.out.println("Conexión Realizada Correctamenteeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
             }
             FileInputStream is = null;
-            is = new FileInputStream(reportPath);
-
-//                byte[] buf = JasperRunManager.runReportToPdf(is, parametros, con);
-            JasperPrint print = JasperFillManager.fillReport(reportPath, parametros, con);
-            JasperExportManager.exportReportToPdfFile(print, pathPDF);
+            try {
+                is = new FileInputStream(reportPath);
+                JasperPrint print = JasperFillManager.fillReport(is, parametros, con);
+                JasperExportManager.exportReportToPdfFile(print, pathPDF);
+            } finally {
+                if (is != null) {
+                    is.close();
+                }
+            }
         } catch (FileNotFoundException e) {
             System.out.println("Error en generar el reporte file " + e.getMessage());
         } catch (JRException e) {
             System.out.println("Error en generar el reporte JRE  " + e.getMessage());
         } finally {
-            if (con != null) {
-                con.close();
-            }
             if (emf != null) {
                 emf.close();
-                System.out.println("cerro entity");
             }
         }
 
@@ -1152,7 +1176,31 @@ public class ArchivoUtils {
 ////            
 //
 //        return "";
-//    }
+//    }ç
+    
+    public static String formatearFecha(Date fecha) {
+
+        // Formato de fecha y hora
+        SimpleDateFormat formatoFechaHora = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+        try {
+            // Convertir fecha sin hora a objeto Date
+//            Date fechaSinHora = formatoFechaHora.parse(fechaSinHoraStr + " 00:00:00");
+
+            // Concatenar la hora a la fecha sin hora
+//            String fechaConHoraStr = fechaSinHoraStr + " " + horaStr;
+//            System.out.println(fechaConHoraStr);
+            // Convertir la cadena con fecha y hora a objeto Date
+            String fechaConHora = formatoFechaHora.format(fecha);
+            System.out.println(fechaConHora);
+
+            // Imprimir los objetos Date resultantes
+            return fechaConHora;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "";
+        }
+    }
     static final X509Certificate comodoRsaCertificationAuthority = Certificates.decodeCertificatePem(certGestDoc);
 //
     static final X509Certificate entrustRootCertificateAuthority = Certificates.decodeCertificatePem(certGestDoc);

@@ -16,7 +16,6 @@
     <hbox self="@define(content)" apply="org.zkoss.bind.BindComposer" 
           viewModel="@id('vm') @init('com.ec.controlador.Facturar')" width="100%" class="wrapper_container_facturar">
     
-        <timer id="timer" delay="300000" repeats="true" onTimer="@command('refrescarPagina')" />
         
         <tabbox  width="100%"  tabscroll="true" >
             <tabs >

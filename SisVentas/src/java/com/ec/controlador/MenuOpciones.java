@@ -49,6 +49,8 @@ public class MenuOpciones extends SelectorComposer<Component> {
     Menu menuKardex;
     @Wire("#menuReportes")
     Menu menuReportes;
+    @Wire("#menuDescargaSri")
+    Menu menuDescargaSri;
     @Wire("#btnAdministarVenta")
     Menuitem btnAdministarVenta;
     UserCredential credential = new UserCredential();
@@ -71,6 +73,9 @@ public class MenuOpciones extends SelectorComposer<Component> {
                 menuCompras.setVisible(Boolean.TRUE);
                 menuKardex.setVisible(Boolean.TRUE);
                 menuReportes.setVisible(Boolean.TRUE);
+                if (menuDescargaSri != null) {
+                    menuDescargaSri.setVisible(Boolean.TRUE);
+                }
                 btnAdministarVenta.setVisible(Boolean.TRUE);
             } else {
                 btnFacturar.setVisible(Boolean.TRUE);
@@ -78,6 +83,9 @@ public class MenuOpciones extends SelectorComposer<Component> {
                 menuCompras.setVisible(Boolean.FALSE);
                 menuKardex.setVisible(Boolean.FALSE);
                 menuReportes.setVisible(Boolean.FALSE);
+                if (menuDescargaSri != null) {
+                    menuDescargaSri.setVisible(Boolean.FALSE);
+                }
                 btnAdministarVenta.setVisible(Boolean.FALSE);
             }
         }
@@ -233,6 +241,16 @@ public class MenuOpciones extends SelectorComposer<Component> {
         Executions.sendRedirect("/administrar/ajuste.zul");
     }
 
+    @Listen("onClick = #btnEstadisticaGeneral")
+    public void btnEstadisticaGeneral() {
+        Executions.sendRedirect("/reportevistas/estadisticageneral.zul");
+    }
+
+    @Listen("onClick = #btnRecaudoDiario")
+    public void btnRecaudoDiario() {
+        Executions.sendRedirect("/reportevistas/recaudodiario.zul");
+    }
+
     @Listen("onClick = #btnAcumuladoventas")
     public void btnAcumuladoventas() {
         Executions.sendRedirect("/reportevistas/ventaaniomes.zul");
@@ -305,6 +323,36 @@ public class MenuOpciones extends SelectorComposer<Component> {
     @Listen("onClick = #btnInversionEmpTotal")
     public void btnInversionEmpTotal() {
         Executions.sendRedirect("/reportevistas/inversionempresatotal.zul");
+    }
+
+    @Listen("onClick = #btnSriDescFacturas")
+    public void btnSriDescFacturas() {
+        Executions.sendRedirect("/compra/descarga_sri.zul?tipo=01");
+    }
+
+    @Listen("onClick = #btnSriDescLiquidacion")
+    public void btnSriDescLiquidacion() {
+        Executions.sendRedirect("/compra/descarga_sri.zul?tipo=03");
+    }
+
+    @Listen("onClick = #btnSriDescNotaCredito")
+    public void btnSriDescNotaCredito() {
+        Executions.sendRedirect("/compra/descarga_sri.zul?tipo=04");
+    }
+
+    @Listen("onClick = #btnSriDescNotaDebito")
+    public void btnSriDescNotaDebito() {
+        Executions.sendRedirect("/compra/descarga_sri.zul?tipo=05");
+    }
+
+    @Listen("onClick = #btnSriDescGuia")
+    public void btnSriDescGuia() {
+        Executions.sendRedirect("/compra/descarga_sri.zul?tipo=06");
+    }
+
+    @Listen("onClick = #btnSriDescRetencion")
+    public void btnSriDescRetencion() {
+        Executions.sendRedirect("/compra/descarga_sri.zul?tipo=07");
     }
 
     @Listen("onClick = #btnCierreCajaUsu")

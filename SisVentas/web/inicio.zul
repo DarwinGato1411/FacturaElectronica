@@ -1,6 +1,7 @@
-<?link rel="stylesheet" type="text/css" href="/css/app/landing/signin.css?v2"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/theme.css?v1"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/landing/signin.css?v18"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
-<?script src="./js/inicio.js?v1"?>
+<?script src="./js/inicio.js?v2"?>
 
 <?link rel="icon" type="image/x-icon" href="/iconos/defact.ico"?>  
 <?page title="Facturacion electrónica" contentType="text/html;charset=UTF-8"?>
@@ -8,54 +9,62 @@
 <zk >
     
 
-   <div class="login_container" id="loginWin" apply="com.ec.controlador.LoginController">
-    <div class="wrapper_login">
-        <!-- Parte izquierda -->
-        <div class="container_img">
-            <image src="./imagenes/logodeckxel.png" class="logo"/>
-            <div class="wrapper_title">
-                <span class="title">Sistema de Facturación Electrónica</span>
-                <span class="title">Actualizaciones:</span>
-                <!--<span class="title"></span>-->
-                <div class="desc">* IVA-2024</div>
-                <div class="desc">* Envío automático 2025</div>
-                <div class="desc">Estimado usuario, bienvenido a nuestro sistema.</div>
-                <div class="desc">Obten tu firma electrónica con nosotros.</div>
-                <div class="desc">Asesoramiento directo.</div>
-                <div class="desc">DECKXEL</div>
-                <div class="desc">099 353 0018</div>
-                <div class="desc">www.deckxel.com</div>
-            </div>
-        </div>
-
-        <!-- Parte derecha - Formulario -->
-        <div class="container_signin">
-            <image src="./imagenes/logodeckxel.png" class="logo"/>
-            <span class="title">Iniciar Sesión</span>
-            <span class="subtitle">Bienvenido, tu mejor opción en facturación electrónica</span>
-
-            <div class="wrapper_all_inputs">
-                <div class="wrapper_input">
-                    <span class="fas fa-user icon"></span>
-                    <textbox type="text" placeholder="Usuario" class="input" id="account" onCreate="self.focus()"/>
-                </div>
-                <div class="wrapper_input">
-                    <span class="fas fa-lock icon"></span>
-                    <textbox type="password" placeholder="Contraseña" class="input input_password" id="password"/>
-                    <span class="fa-solid fa-eye icon_eye icon"></span>
+    <div class="login_container" id="loginWin" apply="com.ec.controlador.LoginController">
+        <div class="wrapper_login">
+            <!-- Parte izquierda -->
+            <div class="container_img">
+                <image src="./imagenes/login-fondo-fe.png" class="login_bg"/>
+                <image src="./imagenes/logodeckxel.png" class="logo"/>
+                <div class="wrapper_title">
+                    <span class="title">* Facturación fácil, rápida y segura</span>
+                    <span class="subtitle">* Todo tu negocio en un solo lugar</span>
+                    <div class="desc">* Facturación electrónica sin complicaciones</div>
+                    <div class="desc">* Simplifica tu facturación y enfócate en hacer crecer tu negocio</div>
+                    <div class="desc">* La solución de facturación que se adapta a tu negocio</div>
+                    <div class="desc">* Actualización iva 5% y 15%</div>
+                    <div class="desc">* Actualización RUC proveedor</div>
                 </div>
             </div>
 
-            <div class="wrapper_buttons">
-                <button class="btn btn_sign" id="buttonEntrar">Iniciar Sesión</button>
+            <!-- Parte derecha - Formulario -->
+            <div class="container_signin">
+                <image src="./imagenes/logo-isotipo.png" class="logo"/>
+                <span class="title">Iniciar Sesión</span>
+                <span class="subtitle">Bienvenido, tu mejor opción en facturación electrónica</span>
+
+                <div class="wrapper_all_inputs">
+                    <div class="wrapper_input">
+                        <span class="fas fa-user icon"></span>
+                        <textbox type="text" placeholder="Usuario" class="input" id="account" onCreate="self.focus()"/>
+                    </div>
+                    <div class="wrapper_input">
+                        <span class="fas fa-lock icon"></span>
+                        <textbox type="password" placeholder="Contraseña" class="input input_password" id="password"/>
+                        <html sclass="icon_eye_host"><![CDATA[
+                        <button type="button" class="icon_eye" title="Mostrar contraseña" aria-label="Mostrar contraseña">
+                            <svg class="icon_eye_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    ]]></html>
+                    </div>
+                </div>
+
+                <div class="wrapper_buttons">
+                    <button class="btn btn_sign" id="buttonEntrar">Iniciar Sesión</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
     <div class="wrapper_loading loading_inicio">
-        <div class="lds-ring"><div></div><div></div><div></div><div></div></div>
+        <div class="lds-ring">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
     </div>
 
 </zk>
-

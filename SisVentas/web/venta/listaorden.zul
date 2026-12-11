@@ -3,6 +3,7 @@
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v13"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 
 <?init class="com.ec.seguridad.Autentificador"?>
@@ -17,20 +18,21 @@
             </tabs>
             <tabpanels >
                 
-                <tabpanel  height="98%" width="99%"  class="factura" >     
-                     <div class="container_headers" style="margin-bottom:1em">     
-                    <!--<div style="margin-bottom:7px" class="col-12 col-sm-12 col-md-12 col-lg-12" >-->
-                        <textbox value="@bind(vm.buscar)"               
-                                 tooltiptext="Busqueda por nombre , apellido o numero"
-                                 class="form-control form-control-sm col-6 col-sm-6 col-md-2 col-lg-2"                                         
-                                 placeholder="Buscar"
-                                 onOK="@command('buscarOrdenes')"
-                                 onChange="self.setValue(self.getValue().toUpperCase());" />
-                        
-                    <!--</div>-->
-                     
-                    </div>  
-                    <div class="factura_body">
+                <tabpanel height="98%" width="100%" class="sri_tab">
+                    <div class="cat_page" width="100%">
+                    <div class="cat_toolbar">
+                        <label class="cat_toolbar_title" value="Órdenes de trabajo"/>
+                        <div class="cat_field">
+                            <span>Buscar</span>
+                            <textbox value="@bind(vm.buscar)"
+                                     class="cat_search"
+                                     tooltiptext="Busqueda por nombre , apellido o numero"
+                                     placeholder="Buscar"
+                                     onOK="@command('buscarOrdenes')"
+                                     onChange="self.setValue(self.getValue().toUpperCase());"/>
+                        </div>
+                    </div>
+                    <div class="cont_body">
                     <listbox model="@load(vm.listaDatos)" 
                              nonselectableTags="*"  mold="paging" pageSize="15"  >
                         <custom-attributes org.zkoss.zul.listbox.rod="true"/>
@@ -112,7 +114,8 @@
                             </listitem>
                         </template>
                     </listbox>
-                </div>
+                    </div>
+                    </div>
                 </tabpanel>
             </tabpanels>
             

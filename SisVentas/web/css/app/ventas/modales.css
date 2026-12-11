@@ -1,10 +1,12 @@
 @import "https://fonts.googleapis.com/css2?family=Nunito:wght@300&family=Poppins&family=Raleway:wght@300&display=swap";
 
 :root {
-   --primary-color: #03aff1;
-  --secondary-color:#0b0d3e;
-  --tertiary-color: #d5ecfb;
+  --primary-color: #2b6b9e;
+  --secondary-color: #122536;
+  --tertiary-color: #e6eef3;
   --background-color: #fff;
+  --success-color: #1b8c7d;
+  --danger-color: #b54a4a;
 }
 
 *,

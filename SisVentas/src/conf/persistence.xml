@@ -4,7 +4,13 @@
     <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
     <non-jta-data-source>jdbc/deckxel</non-jta-data-source>
     <exclude-unlisted-classes>false</exclude-unlisted-classes>
+    <validation-mode>NONE</validation-mode>
     <properties>
+      <!-- Sin esto EclipseLink guarda en RAM cada Factura/Producto leído (incl. QR) hasta el OOM -->
+      <property name="eclipselink.cache.shared.default" value="false"/>
+      <property name="eclipselink.query-results-cache" value="false"/>
+      <property name="eclipselink.weaving.lazy" value="true"/>
+      <property name="eclipselink.logging.level" value="WARNING"/>
     </properties>
   </persistence-unit>
 </persistence>

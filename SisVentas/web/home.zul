@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/style.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/theme.css?v26"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/estadistica.css?v4"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v14"?>
+<?script src="https://kit.fontawesome.com/484b16c999.js"?>
+<?init class="com.ec.seguridad.Autentificador"?>
+<?init class="org.zkoss.zk.ui.util.Composition" arg0="/plantilla/plantilla.zul"?>
+<?link rel="icon" type="image/x-icon" href="/iconos/deckxel.ico"?>
+<zk contentStyle="overflow:auto">
+    <div self="@define(content)" apply="org.zkoss.bind.BindComposer"
+         viewModel="@id('vm') @init('com.ec.controlador.vistas.HomeVm')"
+         sclass="est-page" width="100%">
+
+        <div class="cat_toolbar">
+            <label class="cat_toolbar_title" value="Inicio"/>
+            <label class="est-sub" value="@load(vm.mesTexto)"/>
+            <div class="cat_field">
+                <span>Desde</span>
+                <datebox value="@bind(vm.fechainicio)" format="dd/MM/yyyy" buttonVisible="true" lenient="true"/>
+            </div>
+            <div class="cat_field">
+                <span>Hasta</span>
+                <datebox value="@bind(vm.fechafin)" format="dd/MM/yyyy" buttonVisible="true" lenient="true"/>
+            </div>
+            <button label="Actualizar" class="fa-solid fa-magnifying-glass btn_fact btn_primary"
+                    onClick="@command('buscar')"/>
+        </div>
+
+        <div sclass="est-summary">
+            <label sclass="est-summary-text" value="@load(vm.resumenTexto)"/>
+        </div>
+
+        <div sclass="est-kpi-row">
+            <div sclass="est-kpi est-kpi-ventas">
+                <label sclass="est-kpi-label" value="Facturas emitidas"/>
+                <label sclass="est-kpi-value" value="@load(vm.cantidadFacturasTexto)"/>
+                <label sclass="est-kpi-money" value="@load(vm.totalFacturasTexto)"/>
+                <label sclass="est-kpi-meta" value="Recaudo total de facturas del mes"/>
+            </div>
+            <div sclass="est-kpi est-kpi-compras">
+                <label sclass="est-kpi-label" value="Proformas emitidas"/>
+                <label sclass="est-kpi-value" value="@load(vm.cantidadProformasTexto)"/>
+                <label sclass="est-kpi-money" value="@load(vm.totalProformasTexto)"/>
+                <label sclass="est-kpi-meta" value="Valor total por facturar"/>
+            </div>
+        </div>
+
+        <div sclass="est-kpi-row">
+            <div sclass="est-kpi est-kpi-trans">
+                <label sclass="est-kpi-label" value="Recaudo por transferencia"/>
+                <label sclass="est-kpi-value" value="@load(vm.transferenciaTexto)"/>
+                <label sclass="est-kpi-meta" value="@load(vm.pctTransferenciaTexto)"/>
+            </div>
+            <div sclass="est-kpi est-kpi-efe">
+                <label sclass="est-kpi-label" value="Recaudo en efectivo"/>
+                <label sclass="est-kpi-value" value="@load(vm.efectivoTexto)"/>
+                <label sclass="est-kpi-meta" value="@load(vm.pctEfectivoTexto)"/>
+            </div>
+            <div sclass="est-kpi est-kpi-util">
+                <label sclass="est-kpi-label" value="Recaudo total"/>
+                <label sclass="est-kpi-value" value="@load(vm.recaudoTotalTexto)"/>
+                <label sclass="est-kpi-meta" value="Transferencia + efectivo"/>
+            </div>
+        </div>
+
+        <div sclass="est-card est-card-full">
+            <label sclass="est-card-title" value="Composición del recaudo"/>
+            <div sclass="est-legend">
+                <span sclass="est-dot est-dot-v"/> Transferencia
+                <span sclass="est-dot est-dot-c"/> Efectivo
+            </div>
+            <div sclass="est-mes">
+                <div sclass="est-mes-head">
+                    <label value="Transferencia"/>
+                    <label value="@load(vm.transferenciaResumen)"/>
+                </div>
+                <div sclass="est-bar-track">
+                    <div sclass="est-bar-v" style="@load(vm.estiloBarraTransferencia)"/>
+                </div>
+                <div sclass="est-mes-head">
+                    <label value="Efectivo"/>
+                    <label value="@load(vm.efectivoResumen)"/>
+                </div>
+                <div sclass="est-bar-track">
+                    <div sclass="est-bar-c" style="@load(vm.estiloBarraEfectivo)"/>
+                </div>
+            </div>
+        </div>
+
+        <div sclass="est-grid">
+            <div sclass="est-card">
+                <label sclass="est-card-title" value="Recaudo diario del período"/>
+                <div sclass="est-legend">
+                    <span sclass="est-dot est-dot-v"/> Transferencia
+                    <span sclass="est-dot est-dot-c"/> Efectivo
+                </div>
+                <listbox model="@load(vm.listaDias)">
+                    <listhead visible="false">
+                        <listheader/>
+                    </listhead>
+                    <template name="model">
+                        <listitem>
+                            <listcell>
+                                <div sclass="est-mes">
+                                    <div sclass="est-mes-head">
+                                        <label value="@load(each.fechaTexto)"/>
+                                        <label value="@load(each.resumen)"/>
+                                    </div>
+                                    <div sclass="est-bar-track">
+                                        <div sclass="est-bar-v" style="@load(each.estiloBarraTransferencia)"/>
+                                    </div>
+                                    <div sclass="est-bar-track">
+                                        <div sclass="est-bar-c" style="@load(each.estiloBarraEfectivo)"/>
+                                    </div>
+                                </div>
+                            </listcell>
+                        </listitem>
+                    </template>
+                </listbox>
+            </div>
+
+            <div sclass="est-card">
+                <label sclass="est-card-title" value="Recaudo de los últimos 6 meses"/>
+                <div sclass="est-legend">
+                    <span sclass="est-dot est-dot-v"/> Transferencia
+                    <span sclass="est-dot est-dot-c"/> Efectivo
+                </div>
+                <listbox model="@load(vm.listaMeses)">
+                    <listhead visible="false">
+                        <listheader/>
+                    </listhead>
+                    <template name="model">
+                        <listitem>
+                            <listcell>
+                                <div sclass="est-mes">
+                                    <div sclass="est-mes-head">
+                                        <label value="@load(each.fechaTexto)"/>
+                                        <label value="@load(each.resumen)"/>
+                                    </div>
+                                    <div sclass="est-bar-track">
+                                        <div sclass="est-bar-v" style="@load(each.estiloBarraTransferencia)"/>
+                                    </div>
+                                    <div sclass="est-bar-track">
+                                        <div sclass="est-bar-c" style="@load(each.estiloBarraEfectivo)"/>
+                                    </div>
+                                </div>
+                            </listcell>
+                        </listitem>
+                    </template>
+                </listbox>
+            </div>
+        </div>
+    </div>
+</zk>

@@ -5,6 +5,7 @@
  */
 package com.ec.untilitario;
 
+import com.ec.entidad.Cliente;
 import com.ec.entidad.DetalleFactura;
 import com.ec.entidad.DetalleGuiaremision;
 import com.ec.entidad.DetalleNotaDebitoCredito;
@@ -12,24 +13,26 @@ import com.ec.entidad.DetalleRetencionCompra;
 import com.ec.entidad.Factura;
 import com.ec.entidad.Guiaremision;
 import com.ec.entidad.NotaCreditoDebito;
+import com.ec.entidad.Parametrizar;
 import com.ec.entidad.RetencionCompra;
 import com.ec.entidad.Tipoambiente;
+import com.ec.servicio.ServicioCliente;
 import com.ec.servicio.ServicioDetalleFactura;
 import com.ec.servicio.ServicioDetalleGuia;
 import com.ec.servicio.ServicioDetalleNotaCredito;
 import com.ec.servicio.ServicioDetalleRetencionCompra;
+import com.ec.servicio.ServicioParametrizar;
 import com.ec.servicio.ServicioTipoAmbiente;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
-import ec.gob.sri.comprobantes.util.AutorizacionComprobantesWs;
 import ec.gob.sri.comprobantes.ws.RecepcionComprobantesOffline;
 import ec.gob.sri.comprobantes.ws.RecepcionComprobantesOfflineService;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
+import ec.gob.sri.comprobantes.ws.aut.AutorizacionComprobantesOffline;
+import ec.gob.sri.comprobantes.ws.aut.AutorizacionComprobantesOfflineService;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.RoundingMode;
-import java.net.URL;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -38,13 +41,16 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
-import javax.xml.namespace.QName;
+import javax.xml.ws.BindingProvider;
 
 /**
  *
@@ -58,6 +64,13 @@ public class AutorizarDocumentos {
     ServicioTipoAmbiente servicioTipoAmbiente = new ServicioTipoAmbiente();
 
     ServicioDetalleRetencionCompra servicioDetalleRetencionCompra = new ServicioDetalleRetencionCompra();
+
+    ServicioCliente servicioCliente = new ServicioCliente();
+    ServicioParametrizar servicioParametrizar = new ServicioParametrizar();
+
+    private static volatile RecepcionComprobantesOfflineService servicioRecepcion;
+    private static volatile AutorizacionComprobantesOfflineService servicioAutorizacion;
+    private static final AtomicBoolean sslInstalado = new AtomicBoolean(false);
 
     public static String removeCaracteres(String input) {
         // Cadena de caracteres original a sustituir.
@@ -147,105 +160,227 @@ public class AutorizarDocumentos {
     }
 
     public RespuestaSolicitud validar(byte[] datos) {
+        RespuestaSolicitud response = new RespuestaSolicitud();
         try {
-//            String domainRoot = System.getProperty("com.sun.aas.instanceRoot");
-//
-//            String keystorePath
-//                    = domainRoot + File.separator + "config" + File.separator + "keystore.jks";
-//            System.setProperty("javax.net.debug", "ssl,handshake");
-//            System.setProperty("javax.net.ssl.keyStore", keystorePath);
-//            System.setProperty("javax.net.ssl.keyStorePassword", "changeit");
-//            System.setProperty("javax.net.ssl.trustStore", keystorePath);
-//            System.setProperty("javax.net.ssl.trustStorePassword", "changeit");
-            //System.setProperty("https.protocols", "SSLv3");
-            //System.setProperty(org.apache.axis2.transport.http.HTTPConstants.CHUNKED, Boolean.FALSE);
-            String URLRecepcion = "https://" + servicioTipoAmbiente.FindALlTipoambiente().getAmUrlsri() + "/comprobantes-electronicos-ws/RecepcionComprobantesOffline?wsdl";
-            System.out.println("URL DE Validar " + URLRecepcion);
-
-            URL url = new URL(URLRecepcion);
-            QName qname = new QName("http://ec.gob.sri.ws.recepcion", "RecepcionComprobantesOfflineService");
-            RecepcionComprobantesOfflineService service = new RecepcionComprobantesOfflineService(url, qname);
-            RecepcionComprobantesOffline portRec = service.getRecepcionComprobantesOfflinePort();
-            RespuestaSolicitud respuestaSolicitud = portRec.validarComprobante(datos);
-            return respuestaSolicitud;
-
-        } catch (javax.xml.ws.WebServiceException ex) {
-
-            Throwable causa = ex.getCause();
-
-            while (causa != null) {
-
-                if (causa instanceof javax.net.ssl.SSLHandshakeException) {
-
-//                    throw new Exception(
-//                            "No es posible conectarse al SRI. "
-//                            + "El servicio puede estar fuera de línea o presentar problemas con su certificado SSL."
-//                    );
-                    RespuestaSolicitud response = new RespuestaSolicitud();
-                    response.setEstado("ERROR SRI: " + ex.getMessage());
-//                    Clients.showNotification("Ocurrio un error en el SRI o esta temporalmente suspendido ",
-//                            Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
-                    return response;
-                }
-
-                causa = causa.getCause();
+            Tipoambiente amb = servicioTipoAmbiente.FindALlTipoambiente();
+            if (amb == null || amb.getAmUrlsri() == null || amb.getAmUrlsri().trim().isEmpty()) {
+                response.setEstado("ERROR SRI: tipoambiente sin URL (am_urlsri)");
+                return response;
             }
-
-            throw ex;
-
+            if (datos == null || datos.length == 0) {
+                response.setEstado("ERROR SRI: XML vacío");
+                return response;
+            }
+            instalarCertificado();
+            String endpoint = "https://" + amb.getAmUrlsri().trim()
+                    + "/comprobantes-electronicos-ws/RecepcionComprobantesOffline";
+            RecepcionComprobantesOffline portRec = puertoRecepcion();
+            aplicarTimeouts((BindingProvider) portRec, endpoint);
+            RespuestaSolicitud r = portRec.validarComprobante(datos);
+            if (r == null) {
+                response.setEstado("ERROR SRI: respuesta nula del WS de recepción");
+                return response;
+            }
+            return r;
         } catch (Exception ex) {
-
-            RespuestaSolicitud response = new RespuestaSolicitud();
-            response.setEstado("ERROR SRI: " + ex.getMessage());
-//            Clients.showNotification("Ocurrio un error en el SRI o esta temporalmente suspendido ",
-//                    Clients.NOTIFICATION_TYPE_ERROR, null, "middle_center", 5000, true);
+            Logger.getLogger(AutorizarDocumentos.class.getName()).log(Level.WARNING,
+                    "SRI recepcion no disponible. No se relanza.", ex);
+            response.setEstado("ERROR SRI: " + detalleExcepcion(ex));
             return response;
         }
-
     }
 
-    public RespuestaComprobante autorizarComprobante(String claveDeAcceso) throws RespuestaAutorizacionException {
-
+    public RespuestaComprobante autorizarComprobante(String claveDeAcceso) {
+        RespuestaComprobante response = new RespuestaComprobante();
         try {
-//            String domainRoot = System.getProperty("com.sun.aas.instanceRoot");
-//            String keystorePath
-//                    = domainRoot + File.separator + "config" + File.separator + "keystore.jks";
-//            System.setProperty("javax.net.debug", "ssl,handshake");
-//            System.setProperty("javax.net.ssl.keyStore", keystorePath);
-//            System.setProperty("javax.net.ssl.keyStorePassword", "changeit");
-//            System.setProperty("javax.net.ssl.trustStore", keystorePath);
-//            System.setProperty("javax.net.ssl.trustStorePassword", "changeit");
-            RespuestaComprobante repuesta = new AutorizacionComprobantesWs("https://" + servicioTipoAmbiente.FindALlTipoambiente().getAmUrlsri() + "/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl").llamadaWSAutorizacionInd(claveDeAcceso);
-            return repuesta;
-
-        } catch (javax.xml.ws.WebServiceException ex) {
-
-            Throwable causa = ex.getCause();
-
-            while (causa != null) {
-
-                if (causa instanceof javax.net.ssl.SSLHandshakeException) {
-
-                    RespuestaComprobante response = new RespuestaComprobante();
-                    response.setNumeroComprobantes("ERROR SRI: " + ex.getMessage());
-                    return response;
-                }
-
-                causa = causa.getCause();
+            Tipoambiente amb = servicioTipoAmbiente.FindALlTipoambiente();
+            if (amb == null || amb.getAmUrlsri() == null || amb.getAmUrlsri().trim().isEmpty()) {
+                response.setNumeroComprobantes("ERROR SRI: tipoambiente sin URL (am_urlsri)");
+                return response;
             }
-
-            throw ex;
-
+            if (claveDeAcceso == null || claveDeAcceso.trim().isEmpty()) {
+                response.setNumeroComprobantes("ERROR SRI: clave de acceso vacía");
+                return response;
+            }
+            instalarCertificado();
+            String endpoint = "https://" + amb.getAmUrlsri().trim()
+                    + "/comprobantes-electronicos-ws/AutorizacionComprobantesOffline";
+            AutorizacionComprobantesOffline port = puertoAutorizacion();
+            aplicarTimeouts((BindingProvider) port, endpoint);
+            RespuestaComprobante r = port.autorizacionComprobante(claveDeAcceso.trim());
+            if (r == null) {
+                response.setNumeroComprobantes("ERROR SRI: respuesta nula del WS de autorización");
+                return response;
+            }
+            return r;
         } catch (Exception ex) {
-
-            RespuestaComprobante response = new RespuestaComprobante();
-            response.setNumeroComprobantes("ERROR SRI: " + ex.getMessage());
+            Logger.getLogger(AutorizarDocumentos.class.getName()).log(Level.WARNING,
+                    "SRI autorizacion falló clave=" + claveDeAcceso, ex);
+            response.setNumeroComprobantes("ERROR SRI: " + detalleExcepcion(ex));
             return response;
         }
+    }
 
+    public RespuestaSolicitud validarConReintento(byte[] datos) {
+        RespuestaSolicitud last = null;
+        for (int i = 1; i <= 3; i++) {
+            last = validar(datos);
+            if (last != null && last.getEstado() != null && !last.getEstado().contains("ERROR SRI")) {
+                return last;
+            }
+            esperarSri(1500L * i);
+        }
+        return last;
+    }
+
+    public RespuestaComprobante autorizarConReintento(String claveDeAcceso) {
+        RespuestaComprobante last = null;
+        for (int i = 1; i <= 4; i++) {
+            try {
+                last = autorizarComprobante(claveDeAcceso);
+            } catch (Exception e) {
+                last = new RespuestaComprobante();
+                last.setNumeroComprobantes("ERROR SRI: " + detalleExcepcion(e));
+            }
+            if (tieneAutorizaciones(last)) {
+                String est = last.getAutorizaciones().getAutorizacion().get(0).getEstado();
+                if ("AUTORIZADO".equals(est) || (est != null && est.contains("NO AUTORIZADO"))) {
+                    return last;
+                }
+            }
+            if (last != null && last.getNumeroComprobantes() != null
+                    && last.getNumeroComprobantes().contains("ERROR SRI") && i < 4) {
+                esperarSri(2500L * i);
+                continue;
+            }
+            if (tieneAutorizaciones(last)) {
+                return last;
+            }
+            esperarSri(2500L * i);
+        }
+        return last;
+    }
+
+    public static boolean tieneAutorizaciones(RespuestaComprobante r) {
+        return r != null && r.getAutorizaciones() != null
+                && r.getAutorizaciones().getAutorizacion() != null
+                && !r.getAutorizaciones().getAutorizacion().isEmpty();
+    }
+
+    public static boolean yaAutorizada(Factura valor) {
+        if (valor == null || valor.getEstadosri() == null) {
+            return false;
+        }
+        return "AUTORIZADO".equalsIgnoreCase(valor.getEstadosri().trim());
+    }
+
+    public static void marcarAutorizada(Factura valor, String claveAcceso) {
+        if (valor == null) {
+            return;
+        }
+        valor.setEstadosri("AUTORIZADO");
+        valor.setMensajesri("AUTORIZADO");
+        valor.setFacMsmInfoSri("AUTORIZADO");
+        if (claveAcceso != null && !claveAcceso.trim().isEmpty()) {
+            valor.setFacClaveAutorizacion(claveAcceso);
+        }
+    }
+
+    public static String mensajesRecepcion(RespuestaSolicitud resSolicitud) {
+        try {
+            if (resSolicitud != null
+                    && resSolicitud.getComprobantes() != null
+                    && resSolicitud.getComprobantes().getComprobante() != null
+                    && !resSolicitud.getComprobantes().getComprobante().isEmpty()
+                    && resSolicitud.getComprobantes().getComprobante().get(0).getMensajes() != null
+                    && resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje() != null
+                    && !resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().isEmpty()) {
+                String msg = resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje();
+                if (msg != null && !msg.trim().isEmpty()) {
+                    return msg;
+                }
+            }
+        } catch (Exception e) {
+            Logger.getLogger(AutorizarDocumentos.class.getName()).log(Level.FINE, "Sin detalle DEVUELTA SRI", e);
+        }
+        return resSolicitud != null && resSolicitud.getEstado() != null
+                ? resSolicitud.getEstado() : "SIN MENSAJE DEL SRI";
+    }
+
+    public static String mensajeAutorizacion(ec.gob.sri.comprobantes.ws.aut.Autorizacion autorizacion) {
+        try {
+            if (autorizacion != null
+                    && autorizacion.getMensajes() != null
+                    && autorizacion.getMensajes().getMensaje() != null
+                    && !autorizacion.getMensajes().getMensaje().isEmpty()) {
+                return autorizacion.getMensajes().getMensaje().get(0).getMensaje();
+            }
+        } catch (Exception e) {
+            Logger.getLogger(AutorizarDocumentos.class.getName()).log(Level.FINE, "Sin mensaje autorización SRI", e);
+        }
+        return autorizacion != null && autorizacion.getEstado() != null
+                ? autorizacion.getEstado() : "SIN MENSAJE DEL SRI";
+    }
+
+    public static String infoAdicionalAutorizacion(ec.gob.sri.comprobantes.ws.aut.Autorizacion autorizacion) {
+        try {
+            if (autorizacion != null
+                    && autorizacion.getMensajes() != null
+                    && autorizacion.getMensajes().getMensaje() != null
+                    && !autorizacion.getMensajes().getMensaje().isEmpty()) {
+                return autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional();
+            }
+        } catch (Exception e) {
+            return "";
+        }
+        return "";
+    }
+
+    private static void aplicarTimeouts(BindingProvider port, String endpoint) {
+        java.util.Map<String, Object> ctx = port.getRequestContext();
+        ctx.put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, endpoint);
+        ctx.put("com.sun.xml.internal.ws.connect.timeout", 25000);
+        ctx.put("com.sun.xml.internal.ws.request.timeout", 60000);
+        ctx.put("com.sun.xml.ws.connect.timeout", 25000);
+        ctx.put("com.sun.xml.ws.request.timeout", 60000);
+        ctx.put("javax.xml.ws.client.connectionTimeout", 25000);
+        ctx.put("javax.xml.ws.client.receiveTimeout", 60000);
+    }
+
+    private static void esperarSri(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static RecepcionComprobantesOffline puertoRecepcion() {
+        if (servicioRecepcion == null) {
+            synchronized (AutorizarDocumentos.class) {
+                if (servicioRecepcion == null) {
+                    servicioRecepcion = new RecepcionComprobantesOfflineService();
+                }
+            }
+        }
+        return servicioRecepcion.getRecepcionComprobantesOfflinePort();
+    }
+
+    private static AutorizacionComprobantesOffline puertoAutorizacion() {
+        if (servicioAutorizacion == null) {
+            synchronized (AutorizarDocumentos.class) {
+                if (servicioAutorizacion == null) {
+                    servicioAutorizacion = new AutorizacionComprobantesOfflineService();
+                }
+            }
+        }
+        return servicioAutorizacion.getAutorizacionComprobantesOfflinePort();
     }
 
     public void instalarCertificado() {
+        if (sslInstalado.get()) {
+            return;
+        }
         TrustManager[] trustAllCerts = new TrustManager[]{new X509TrustManager() {
             @Override
             public X509Certificate[] getAcceptedIssuers() {
@@ -266,6 +401,13 @@ public class AutorizarDocumentos {
             SSLContext sc = SSLContext.getInstance("TLS");
             sc.init(null, trustAllCerts, new SecureRandom());
             HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
+            HttpsURLConnection.setDefaultHostnameVerifier(new HostnameVerifier() {
+                @Override
+                public boolean verify(String hostname, SSLSession session) {
+                    return true;
+                }
+            });
+            sslInstalado.set(true);
         } catch (KeyManagementException e) {
 
         } catch (NoSuchAlgorithmException ex) {
@@ -273,9 +415,29 @@ public class AutorizarDocumentos {
         }
     }
 
+    private static String detalleExcepcion(Throwable ex) {
+        StringBuilder sb = new StringBuilder();
+        Throwable t = ex;
+        int i = 0;
+        while (t != null && i < 6) {
+            if (i > 0) {
+                sb.append(" | causa: ");
+            }
+            sb.append(t.getClass().getSimpleName());
+            if (t.getMessage() != null && !t.getMessage().trim().isEmpty()) {
+                sb.append(": ").append(t.getMessage());
+            }
+            t = t.getCause();
+            i++;
+        }
+        return sb.length() == 0 ? "error desconocido" : sb.toString();
+    }
+
     //<editor-fold defaultstate="collapsed" desc=" ARMAR FACTURA"> 
     public String generaXMLFactura(Factura valor, Tipoambiente amb, String folderDestino, String nombreArchivoXML, Boolean autorizada, Date fechaAutorizacion) {
         try {
+
+            Parametrizar param = servicioParametrizar.FindALlParametrizar();
 
             /*VERIFICAR AGREGAR IVA 5 13 14 15*/
             String TARIFA0 = ("            <totalImpuesto>\n"
@@ -350,6 +512,31 @@ public class AutorizarDocumentos {
             }
             build.append(linea);
 
+            String comprador = "";
+            Cliente cliComprador = valor.getIdCliente();
+            if (cliComprador != null
+                    && Boolean.TRUE.equals(param.getParConDatos())
+                    && cliComprador.getCliNombre() != null
+                    && cliComprador.getCliNombre().toUpperCase().contains("CONSUMIDOR")) {
+
+                Cliente sustituto = servicioCliente.FindClienteForCedula("1718264839001");
+                if (sustituto != null && sustituto.getIdTipoIdentificacion() != null
+                        && sustituto.getIdTipoIdentificacion().getTidCodigo() != null) {
+                    cliComprador = sustituto;
+                } else {
+                    System.out.println("No existe el cliente 1718264839001 con tipo de identificacion; factura "
+                            + valor.getFacNumeroText() + " usa el comprador de la factura");
+                }
+            }
+            if (cliComprador == null || cliComprador.getIdTipoIdentificacion() == null
+                    || cliComprador.getIdTipoIdentificacion().getTidCodigo() == null) {
+                throw new IllegalStateException("Factura " + valor.getFacNumeroText()
+                        + ": el comprador no tiene tipo de identificacion");
+            }
+            comprador = "        <tipoIdentificacionComprador>" + cliComprador.getIdTipoIdentificacion().getTidCodigo() + "</tipoIdentificacionComprador>\n"
+                    + "        <razonSocialComprador>" + removeCaracteres(cliComprador.getCliNombre()) + "</razonSocialComprador>\n"
+                    + "        <identificacionComprador>" + cliComprador.getCliCedula() + "</identificacionComprador>\n";
+
             linea = ("<infoTributaria>\n"
                     + "        <ambiente>" + amb.getAmCodigo() + "</ambiente>\n"
                     + "        <tipoEmision>1</tipoEmision>\n"
@@ -363,8 +550,8 @@ public class AutorizarDocumentos {
                     + "        <ptoEmi>" + amb.getAmPtoemi() + "</ptoEmi>\n"
                     + "        <secuencial>" + valor.getFacNumeroText() + "</secuencial>\n"
                     + "        <dirMatriz>" + removeCaracteres(amb.getAmDireccionMatriz()) + "</dirMatriz>\n"
-                    + (amb.getAmAgeRet() ? "<agenteRetencion>1</agenteRetencion>\n" : "")
-                    + (amb.getAmRimpe() ? "<contribuyenteRimpe>CONTRIBUYENTE R\u00c9GIMEN RIMPE</contribuyenteRimpe>\n" : amb.getAmRimpePopular() ? " <contribuyenteRimpe>CONTRIBUYENTE NEGOCIO POPULAR - R\u00c9GIMEN RIMPE</contribuyenteRimpe>\n" : "")
+                    + (Boolean.TRUE.equals(amb.getAmAgeRet()) ? "<agenteRetencion>1</agenteRetencion>\n" : "")
+                    + (Boolean.TRUE.equals(amb.getAmRimpe()) ? "<contribuyenteRimpe>CONTRIBUYENTE R\u00c9GIMEN RIMPE</contribuyenteRimpe>\n" : Boolean.TRUE.equals(amb.getAmRimpePopular()) ? " <contribuyenteRimpe>CONTRIBUYENTE NEGOCIO POPULAR - R\u00c9GIMEN RIMPE</contribuyenteRimpe>\n" : "")
                     //  + "        <agenteRetencion>12345678</agenteRetencion>\n"
                     + "</infoTributaria>\n"
                     + "<infoFactura>\n"
@@ -372,10 +559,7 @@ public class AutorizarDocumentos {
                     + "        <dirEstablecimiento>" + removeCaracteres(amb.getAmDireccionMatriz()) + "</dirEstablecimiento>\n"
                     //   + "        <contribuyenteEspecial>0047</contribuyenteEspecial>\n"
                     + "        <obligadoContabilidad>" + amb.getLlevarContabilidad() + "</obligadoContabilidad>\n"
-                    + "        <tipoIdentificacionComprador>" + valor.getIdCliente().getIdTipoIdentificacion().getTidCodigo() + "</tipoIdentificacionComprador>\n"
-                    + "        <razonSocialComprador>" + removeCaracteres(valor.getIdCliente().getCliNombre()) + "</razonSocialComprador>\n"
-                    + "        <identificacionComprador>" + valor.getIdCliente().getCliCedula() + "</identificacionComprador>\n"
-                    + "        <direccionComprador>" + (valor.getIdCliente().getCliDireccion().length() > 0 ? removeCaracteres(valor.getIdCliente().getCliDireccion()) : " ") + "</direccionComprador>\n"
+                    + comprador
                     + "        <totalSinImpuestos>" + ArchivoUtils.redondearDecimales(valor.getFacSubtotal(), 2) + "</totalSinImpuestos>\n"
                     + "         <totalSubsidio>" + ArchivoUtils.redondearDecimales(valor.getFacSubsidio(), 2) + "</totalSubsidio>\n"
                     + "        <totalDescuento>" + ArchivoUtils.redondearDecimales(valor.getFacDescuento(), 2) + "</totalDescuento>\n"
@@ -436,7 +620,7 @@ public class AutorizarDocumentos {
             linea = ("    </detalles>\n");
             build.append(linea);
             linea = ("    <infoAdicional>\n"
-                    + (valor.getIdCliente().getCliDireccion().length() > 0 ? "<campoAdicional nombre=\"DIRECCION\">" + removeCaracteres(valor.getIdCliente().getCliDireccion()) + "</campoAdicional>\n" : " ")
+                    + (valor.getIdCliente().getCliDireccion() != null && valor.getIdCliente().getCliDireccion().length() > 0 ? "<campoAdicional nombre=\"DIRECCION\">" + removeCaracteres(valor.getIdCliente().getCliDireccion()) + "</campoAdicional>\n" : " ")
                     //                    + (valor.getIdCliente().getCliCorreo().length() > 0 ? "<campoAdicional nombre=\"E-MAIL\">" + removeCaracteres(valor.getIdCliente().getCliCorreo()) + "</campoAdicional>\n" : " ")
                     //                    + (valor.getIdCliente().getCliApellidos().length() > 0 ? "<campoAdicional nombre=\"APELLIDO\">" + removeCaracteres(valor.getIdCliente().getCliApellidos()) + "</campoAdicional>\n" : " ")
                     //                    + (valor.getIdCliente().getCliNombres().length() > 0 ? "<campoAdicional nombre=\"NOMBRE\">" + removeCaracteres(valor.getIdCliente().getCliNombres()) + "</campoAdicional>\n" : " ")
@@ -448,7 +632,7 @@ public class AutorizarDocumentos {
                     + (valor.getFacPlazo().toString().length() > 0 ? "<campoAdicional nombre=\"DIAS\">" + valor.getFacPlazo().setScale(0) + "</campoAdicional>\n" : " ")
                     //                    + (valor.getFacPorcentajeIva().length() > 0 ? "<campoAdicional nombre=\"TARIFAIMP\">" + valor.getFacPorcentajeIva() + "</campoAdicional>\n" : " ")
                     //                        + (!amb.getAmGeneral() ? ((amb.getAmRimpe() ? "<campoAdicional nombre=\"CONTRIBUYENTE REGIMEN RIMPE\">CONTRIBUYENTE REGIMEN RIMPE</campoAdicional>\n" : "<campoAdicional nombre=\"CONTRIBUYENTE REGIMEN RIMPE\">CONTRIBUYENTE NEGOCIO POPULAR REGIMEN RIMPE </campoAdicional>\n")) : "")
-                    + (amb.getAmGeneral() ? "<campoAdicional nombre=\"CONTRIBUYENTE REGIMEN GENERAL\">CONTRIBUYENTE REGIMEN GENERAL</campoAdicional>\n" : "")
+                    + (Boolean.TRUE.equals(amb.getAmGeneral()) ? "<campoAdicional nombre=\"CONTRIBUYENTE REGIMEN GENERAL\">CONTRIBUYENTE REGIMEN GENERAL</campoAdicional>\n" : "")
                     + (amb.getAmCodigoArtesano() != null ? (!amb.getAmCodigoArtesano().equals("") ? "<campoAdicional nombre=\"CODIGO ARTESANO\">" + amb.getAmCodigoArtesano() + "</campoAdicional>\n" : "") : "")
                     // + (amb.getAmAgeRet() ? "<campoAdicional nombre=\"Agente de Retencion\">Agente de Retencion Resolucion Nro. NAC-DNCRASC20-00000001</campoAdicional>\n" : "")
                     + "<campoAdicional nombre=\"RUC_PROVEEDOR\">1718264839001</campoAdicional>"

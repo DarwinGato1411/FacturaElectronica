@@ -1,18 +1,15 @@
 <?init class="com.ec.seguridad.Autentificador"?>
-<div apply="org.zkoss.bind.BindComposer" 
-     viewModel="@id('vm') @init('com.ec.controlador.AdmConductor')" width="100%" >
-    
-
-    <div class="container_headers" style="margin-bottom:1em">
-        <div 
-            class="fa-solid fa-plus-circle fa-2x icon"
-            onClick="@command('nuevo')"
-            tooltiptext="Nuevo conductor"
-        >
-            <span>Nuevo conductor</span>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v11"?>
+<div apply="org.zkoss.bind.BindComposer"
+     viewModel="@id('vm') @init('com.ec.controlador.AdmConductor')"
+     class="cat_page" width="100%">
+    <div class="cat_toolbar">
+        <label class="cat_toolbar_title" value="Conductor"/>
+        <button class="fa-solid fa-plus btn_fact btn_primary"
+                onClick="@command('nuevo')"
+                tooltiptext="Nuevo conductor"
+                label="Nuevo conductor"/>
     </div>
-    </div>
-    
     <div class="cont_body">
         <div class="cont_body_item">
             <listbox  width="100%" model="@load(vm.listaProveedores)" mold="paging" pageSize="15"

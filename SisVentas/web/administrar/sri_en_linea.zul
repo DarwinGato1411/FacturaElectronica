@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<div apply="org.zkoss.bind.BindComposer"
+     viewModel="@id('cfg') @init('com.ec.controlador.Configuracion')"
+     class="sri_page" width="100%">
+    <div class="sri_toolbar" width="100%">
+        <label class="sri_toolbar_title" value="SRI en línea — credenciales (opcional)"/>
+        <div class="sri_toolbar_spacer"/>
+        <button class="fa-solid fa-floppy-disk btn_fact btn_primary"
+                onClick="@command('guardar')"
+                label="Guardar"/>
+    </div>
+    <div class="sri_card sri_login_card">
+        <label class="sri_login_title" value="Usuario y clave del portal"/>
+        <label class="sri_hint" value="La descarga automática del portal está desactivada. Use Cargar TXT y Cargar XML. No uses la clave de la firma."/>
+        <div class="sri_row">
+            <div class="sri_field">
+                <label class="sri_label" value="Usuario SRI en línea"/>
+                <textbox width="100%" value="@bind(cfg.tipoambiente.amUsuariosri)"
+                         placeholder="RUC o usuario del portal"/>
+            </div>
+            <div class="sri_field">
+                <label class="sri_label" value="Clave SRI en línea"/>
+                <textbox width="100%" type="password" value="@bind(cfg.tipoambiente.amClaveSriLinea)"
+                         placeholder="Clave del portal"/>
+            </div>
+        </div>
+    </div>
+</div>

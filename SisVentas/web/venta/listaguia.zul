@@ -3,6 +3,7 @@
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v12"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 
 <?init class="com.ec.seguridad.Autentificador"?>
@@ -17,54 +18,34 @@
             </tabs>
             <tabpanels >
                 
-                <tabpanel  width="99%"  >                    
-                
-
-                      <div class="factura_header paint_all_row">
-                        <div class="fact_row fact_only_row">
-                            <div class="wrapper_data" style="max-width:300px">
-
-                                <div class="wrapper_input" >
-                                    <span style="width:unset">Inicio:</span>
-                                    <datebox 
-                                        readonly="true" 
-                                        buttonVisible="true" 
-                                        class="input_date"
-                                        lenient="true" 
-                                        value="@bind(vm.fechainicio)" 
-                                        format="dd/MM/yyyy" 
-                                        constraint="no empty: Ingrese la fecha"
-                                    />
-                                    <div class="fa-solid fa-calendar icon" />
-                                </div>
-                            </div>
-
-                            <div class="wrapper_data " style="max-width:300px">
-                                <div class="wrapper_input">
-                                    <span style="width:unset">Fin:</span>
-                                    <datebox 
-                                        readonly="true" 
-                                        buttonVisible="true" 
-                                        class="input_date"
-                                        value="@bind(vm.fechafin)"
-                                        lenient="true" 
-                                        format="dd/MM/yyyy" 
-                                        constraint="no empty: Ingrese la fecha"
-                                    />
-                                    <div class="fa-solid fa-calendar icon" />
-                                </div>
-                            </div>
-                            <div class="wrapper_data ">
-                            
-                                <button 
-                                    class="fa-solid fa-magnifying-glass btn_fact btn_primary btn_one_element"
-                                    style="height:unset;"
-                                    onClick="@command('buscarFechas')"
-                                >
-                                    Buscar por fecha
-                                </button>
-                            </div>
+                <tabpanel width="100%" class="sri_tab">
+                    <div class="cat_page" width="100%">
+                    <div class="cat_toolbar">
+                        <label class="cat_toolbar_title" value="Guías de remisión"/>
+                        <div class="cat_field">
+                            <span>Inicio</span>
+                            <datebox readonly="true"
+                                     buttonVisible="true"
+                                     class="input_date"
+                                     lenient="true"
+                                     value="@bind(vm.fechainicio)"
+                                     format="dd/MM/yyyy"
+                                     constraint="no empty: Ingrese la fecha"/>
                         </div>
+                        <div class="cat_field">
+                            <span>Fin</span>
+                            <datebox readonly="true"
+                                     buttonVisible="true"
+                                     class="input_date"
+                                     value="@bind(vm.fechafin)"
+                                     lenient="true"
+                                     format="dd/MM/yyyy"
+                                     constraint="no empty: Ingrese la fecha"/>
+                        </div>
+                        <button class="fa-solid fa-magnifying-glass btn_fact btn_primary"
+                                onClick="@command('buscarFechas')"
+                                tooltiptext="Buscar por fecha"
+                                label="Buscar por fecha"/>
                     </div>
 
                     <div class="factura_body">
@@ -197,7 +178,7 @@
                                 </listitem>
                             </template>
                         </listbox>
-                    
+                    </div>
                     </div>
          
                 </tabpanel>

@@ -39,6 +39,7 @@ body {
 
 .banner .z-div.banner-inner,
 .banner .z-div.banner-brand,
+.banner .z-a.banner-brand,
 .banner .z-div.banner-nav,
 .banner .z-div.banner-menubar,
 .banner .z-div.banner-utils,
@@ -56,6 +57,16 @@ body {
   white-space: nowrap;
   flex: 0 0 auto;
   height: 50px;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+a.banner-brand,
+.banner a.banner-brand,
+.banner .z-a.banner-brand {
+  color: #ffffff !important;
+  text-decoration: none !important;
+  cursor: pointer;
 }
 
 .banner-brand .banner-head,
@@ -72,7 +83,10 @@ body {
   flex: 1 1 auto;
   min-width: 0;
   height: 50px;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
+  position: relative;
+  z-index: 1;
 }
 
 .banner-toolbar.z-toolbar,
@@ -364,6 +378,9 @@ div.z-menubar-hor .z-menuitem-body-seld .z-menuitem-inner-m .z-menuitem-btn,
   flex: 0 0 auto;
   white-space: nowrap;
   height: 50px;
+  position: relative;
+  z-index: 80;
+  pointer-events: auto;
 }
 
 .banner-utils > div,
@@ -371,6 +388,11 @@ div.z-menubar-hor .z-menuitem-body-seld .z-menuitem-inner-m .z-menuitem-btn,
   display: flex !important;
   align-items: center !important;
   height: 50px !important;
+}
+
+.banner-utils > .z-div {
+  flex: 0 0 auto !important;
+  width: auto !important;
 }
 
 .banner-user,
@@ -386,23 +408,6 @@ div.z-menubar-hor .z-menuitem-body-seld .z-menuitem-inner-m .z-menuitem-btn,
   vertical-align: middle !important;
 }
 
-.banner-logout,
-.banner-logout-text,
-.banner .banner-logout .z-label,
-.banner .labelLogout,
-.banner .logout,
-.banner .logout .z-label {
-  color: #ffffff !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px;
-  font-size: 13px !important;
-  line-height: 50px !important;
-  height: 50px !important;
-  text-decoration: none !important;
-  vertical-align: middle !important;
-}
-
 .banner .banner-head,
 .banner .labelNuevo,
 .banner .z-label,
@@ -411,6 +416,31 @@ div.z-menubar-hor .z-menuitem-body-seld .z-menuitem-inner-m .z-menuitem-btn,
 .banner .z-menuitem-text,
 .banner .z-menu-text {
   color: #ffffff !important;
+}
+
+.banner-logout,
+.banner-logout-text,
+.banner a.banner-logout,
+.banner a.logout,
+.banner .banner-logout .z-label,
+.banner .labelLogout,
+.banner .logout,
+.banner .logout .z-label,
+.banner a.banner-logout .z-label {
+  color: #e53935 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 50px !important;
+  height: 50px !important;
+  text-decoration: none !important;
+  vertical-align: middle !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 90;
 }
 
 .z-north,

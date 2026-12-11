@@ -7,6 +7,7 @@ package com.ec.controlador;
 
 import com.ec.entidad.Tipoambiente;
 import com.ec.servicio.ServicioTipoAmbiente;
+import com.ec.untilitario.ArchivoUtils;
 import com.ec.vista.servicios.ServicioSriCatastro;
 import com.ec.vistas.SriCatastro;
 import java.io.File;
@@ -68,16 +69,16 @@ public class Configuracion extends SelectorComposer<Component> {
     }
 
     public Configuracion() {
-
+        new com.ec.servicio.ServicioSriEstructura().asegurarTablas();
         tipoambiente = servicioTipoAmbiente.FindALlTipoambiente();
         if (tipoambiente != null) {
             amCodifo = tipoambiente.getAmCodigo();
-            if (tipoambiente.getLlevarContabilidad().equals("NO")) {
-                llevaContabilidad = "NO";
-            } else {
+            String contab = tipoambiente.getLlevarContabilidad();
+            if (contab != null && contab.equalsIgnoreCase("SI")) {
                 llevaContabilidad = "SI";
+            } else {
+                llevaContabilidad = "NO";
             }
-
         }
 
         /*LISTA LAS UNIDADES DEL DISCO PRESENTES EN EL SISTEMA OPERATIVO*/
@@ -133,7 +134,6 @@ public class Configuracion extends SelectorComposer<Component> {
     }
     //subir pdf
     private String filePath;
-    byte[] buffer = new byte[1024 * 1024];
 
     @Command
     @NotifyChange({"fileContent", "tipoambiente"})
@@ -213,6 +213,7 @@ public class Configuracion extends SelectorComposer<Component> {
         tipoambiente.setAmNoAutorizados("NOAUTORIZADOS");
         tipoambiente.setAmTipoEmision("1");
         tipoambiente.setAmEnviocliente("ENVIARCLIENTE");
+        tipoambiente.setAmEnvioActivado(Boolean.TRUE.equals(tipoambiente.getAmEnvioActivado()));
         servicioTipoAmbiente.modificar(tipoambiente);
         Clients.showNotification("Información registrada exitosamente",
                 Clients.NOTIFICATION_TYPE_INFO, null, "end_center", 3000, true);
@@ -324,4 +325,57 @@ public class Configuracion extends SelectorComposer<Component> {
 
     }
 
+    @Command
+    @NotifyChange({"tipoambiente"})
+    public void verInformacion() throws Exception {
+//        String datosFirma = new DatosFirmaResponse();
+
+        try {
+            // Ruta al archivo P12 o PFX
+
+            final String secretKey = "AFSOTEC2023";
+
+            if (tipoambiente.getAmClaveAccesoSri() != null) {
+                String rutaFirma = filePath = tipoambiente.getAmDirBaseArchivos() + File.separator + tipoambiente.getAmFolderFirma() + File.separator + tipoambiente.getAmDirFirma();
+                String contrasena = tipoambiente.getAmClaveAccesoSri(); // Contraseña del archivo
+
+                // Cargar el almacén de claves (KeyStore)
+                KeyStore keyStore = KeyStore.getInstance("PKCS12");
+                FileInputStream fis = new FileInputStream(rutaFirma);
+                keyStore.load(fis, contrasena.toCharArray());
+
+                // Obtener el alias del certificado
+                String alias = keyStore.aliases().nextElement();
+
+                // Obtener el certificado X509
+                X509Certificate certificado = (X509Certificate) keyStore.getCertificate(alias);
+
+                // Mostrar información del certificado
+                System.out.println("Titular: " + certificado.getSubjectDN());
+                System.out.println("Emisor: " + certificado.getIssuerDN());
+                System.out.println("Válido desde: " + certificado.getNotBefore());
+                System.out.println("Válido hasta: " + certificado.getNotAfter());
+
+                // Cerrar el flujo de entrada
+                fis.close();
+                Clients.showNotification(
+                        "Titular: <b>" + certificado.getSubjectDN() + "</b><br>"
+                        + "Fecha inicio: " + ArchivoUtils.formatearFecha(certificado.getNotBefore()) + "<br>"
+                        + "Fecha caduca: " + ArchivoUtils.formatearFecha(certificado.getNotAfter()),
+                        Clients.NOTIFICATION_TYPE_INFO,
+                        null,
+                        "end_center",
+                        15000,
+                        true // <- habilita HTML
+                );
+            }
+
+        } catch (IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
+            System.out.println("ERROR EN LA CLAVE DE LA FIRMA " + e.getMessage());
+            Clients.showNotification("SU CLAVE INGRESADA ES INCORRECTA, INGRESE NUEVAMENTE SU CLAVE",
+                    Clients.NOTIFICATION_TYPE_ERROR, null, "end_center", 3000, true);
+
+        }
+
+    }
 }

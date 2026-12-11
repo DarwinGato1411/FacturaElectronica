@@ -5,7 +5,6 @@
  */
 package com.ec.untilitario;
 
-import com.ec.controlador.ListaFacturas;
 import com.ec.entidad.Cliente;
 import com.ec.entidad.Factura;
 import com.ec.entidad.NotaCreditoDebito;
@@ -14,7 +13,6 @@ import com.ec.servicio.ServicioCliente;
 import com.ec.servicio.ServicioFactura;
 import com.ec.servicio.ServicioNotaCredito;
 import com.ec.servicio.ServicioTipoAmbiente;
-import ec.gob.sri.comprobantes.exception.RespuestaAutorizacionException;
 import ec.gob.sri.comprobantes.ws.RespuestaSolicitud;
 import ec.gob.sri.comprobantes.ws.aut.Autorizacion;
 import ec.gob.sri.comprobantes.ws.aut.RespuestaComprobante;
@@ -43,6 +41,9 @@ public class UtilitarioAutorizarSRI {
 
     public void autorizarSRI(Factura valor)
             throws JRException, IOException, NamingException, SQLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
+        if (AutorizarDocumentos.yaAutorizada(valor)) {
+            return;
+        }
 
         amb = servicioTipoAmbiente.FindALlTipoambiente();
         PATH_BASE = amb.getAmDirBaseArchivos() + File.separator
@@ -125,30 +126,35 @@ public class UtilitarioAutorizarSRI {
         /*GUARDAMOS LA CLAVE DE ACCESO ANTES DE ENVIAR A AUTORIZAR*/
         valor.setFacClaveAcceso(claveAccesoComprobante);
         AutorizarDocumentos autorizarDocumentos = new AutorizarDocumentos();
-        RespuestaSolicitud resSolicitud = autorizarDocumentos.validar(datos);
+        RespuestaSolicitud resSolicitud = autorizarDocumentos.validarConReintento(datos);
         if (resSolicitud != null && resSolicitud.getComprobantes() != null) {
             // Autorizacion autorizacion = null;
 
             if (resSolicitud.getEstado().equals("RECIBIDA")) {
-//                try {
-//                    Thread.sleep(1000);
-//                } catch (InterruptedException ex) {
-//                    Logger.getLogger(Tipoambiente.class.getName()).log(Level.SEVERE, null, ex);
-//                }
                 try {
 
-                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(claveAccesoComprobante);
+                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(claveAccesoComprobante);
+                    if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
+                        valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA ENVIO");
+                        servicioFactura.modificar(valor);
+                        return;
+                    }
                     for (Autorizacion autorizacion : resComprobante.getAutorizaciones().getAutorizacion()) {
                         FileOutputStream nuevo = null;
 
                         /*CREA EL ARCHIVO XML  EN NO AUTO AUTORIZADO*/
                         nuevo = new FileOutputStream(pathArchivoNoAutorizado);
-                        nuevo.write(autorizacion.getComprobante().getBytes());
+                        if (autorizacion.getComprobante() != null) {
+                            nuevo.write(autorizacion.getComprobante().getBytes());
+                        }
                         if (!autorizacion.getEstado().equals("AUTORIZADO")) {
-                            String texto = autorizacion.getMensajes().getMensaje().get(0).getMensaje();
-                            nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getMensaje().getBytes());
-                            if (autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() != null) {
-                                nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional().getBytes());
+                            String texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
+                            if (texto != null) {
+                                nuevo.write(texto.getBytes());
+                            }
+                            String infoAd = AutorizarDocumentos.infoAdicionalAutorizacion(autorizacion);
+                            if (infoAd != null && !infoAd.isEmpty()) {
+                                nuevo.write(infoAd.getBytes());
                             }
 
                             valor.setMensajesri(texto);
@@ -200,13 +206,13 @@ public class UtilitarioAutorizarSRI {
                             }
                         }
                     }
-                } catch (RespuestaAutorizacionException ex) {
-                    Logger.getLogger(ListaFacturas.class.getName()).log(Level.SEVERE, null, ex);
+                } catch (Exception ex) {
+                    Logger.getLogger(UtilitarioAutorizarSRI.class.getName()).log(Level.SEVERE, "autorizarSRI", ex);
                 }
             } else {
                 ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
                 valor.setEstadosri(resSolicitud.getEstado());
-                valor.setMensajesri(resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje());
+                valor.setMensajesri(AutorizarDocumentos.mensajesRecepcion(resSolicitud));
                 servicioFactura.modificar(valor);
             }
         }
@@ -304,32 +310,37 @@ public class UtilitarioAutorizarSRI {
         /*GUARDAMOS LA CLAVE DE ACCESO ANTES DE ENVIAR A AUTORIZAR*/
         valor.setFacClaveAcceso(claveAccesoComprobante);
         AutorizarDocumentos autorizarDocumentos = new AutorizarDocumentos();
-        RespuestaSolicitud resSolicitud = autorizarDocumentos.validar(datos);
+        RespuestaSolicitud resSolicitud = autorizarDocumentos.validarConReintento(datos);
         if (resSolicitud != null && resSolicitud.getComprobantes() != null) {
             // Autorizacion autorizacion = null;
 
             if (resSolicitud.getEstado().equals("RECIBIDA")) {
-//                try {
-//                    Thread.sleep(1000);
-//                } catch (InterruptedException ex) {
-//                    Logger.getLogger(Tipoambiente.class.getName()).log(Level.SEVERE, null, ex);
-//                }
                 try {
 
-                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarComprobante(claveAccesoComprobante);
+                    RespuestaComprobante resComprobante = autorizarDocumentos.autorizarConReintento(claveAccesoComprobante);
+                    if (!AutorizarDocumentos.tieneAutorizaciones(resComprobante)) {
+                        valor.setMensajesri("ERROR EN EL METODO DE AUTORIZAR NO DEVUELVE NADA ENVIO");
+                        servicioNotaCredito.modificar(valor);
+                        return;
+                    }
                     for (Autorizacion autorizacion : resComprobante.getAutorizaciones().getAutorizacion()) {
                         FileOutputStream nuevo = null;
 
                         /*CREA EL ARCHIVO XML AUTORIZADO*/
                         System.out.println("pathArchivoNoAutorizado " + pathArchivoNoAutorizado);
                         nuevo = new FileOutputStream(pathArchivoNoAutorizado);
-                        nuevo.write(autorizacion.getComprobante().getBytes());
+                        if (autorizacion.getComprobante() != null) {
+                            nuevo.write(autorizacion.getComprobante().getBytes());
+                        }
                         if (!autorizacion.getEstado().equals("AUTORIZADO")) {
 
-                            String texto = autorizacion.getMensajes().getMensaje().get(0).getMensaje();
-                            nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getMensaje().getBytes());
-                            if (autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional() != null) {
-                                nuevo.write(autorizacion.getMensajes().getMensaje().get(0).getInformacionAdicional().getBytes());
+                            String texto = AutorizarDocumentos.mensajeAutorizacion(autorizacion);
+                            if (texto != null) {
+                                nuevo.write(texto.getBytes());
+                            }
+                            String infoAd = AutorizarDocumentos.infoAdicionalAutorizacion(autorizacion);
+                            if (infoAd != null && !infoAd.isEmpty()) {
+                                nuevo.write(infoAd.getBytes());
                             }
 
                             valor.setMensajesri(texto);
@@ -374,14 +385,13 @@ public class UtilitarioAutorizarSRI {
                         }
 
                     }
-                } catch (RespuestaAutorizacionException ex) {
-                    Logger.getLogger(ListaFacturas.class
-                            .getName()).log(Level.SEVERE, null, ex);
+                } catch (Exception ex) {
+                    Logger.getLogger(UtilitarioAutorizarSRI.class.getName()).log(Level.SEVERE, "enviarNotaCreditoSRI", ex);
                 }
             } else {
                 ArchivoUtils.FileCopy(pathArchivoFirmado, pathArchivoNoAutorizado);
                 valor.setEstadosri(resSolicitud.getEstado());
-                valor.setMensajesri(resSolicitud.getComprobantes().getComprobante().get(0).getMensajes().getMensaje().get(0).getMensaje());
+                valor.setMensajesri(AutorizarDocumentos.mensajesRecepcion(resSolicitud));
                 servicioNotaCredito.modificar(valor);
             }
         }

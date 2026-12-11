@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/style.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/theme.css?v24"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v20"?>
+<?script src="https://kit.fontawesome.com/484b16c999.js"?>
+<?init class="com.ec.seguridad.Autentificador"?>
+<?init class="org.zkoss.zk.ui.util.Composition" arg0="/plantilla/plantilla.zul"?>
+<?link rel="icon" type="image/x-icon" href="/iconos/deckxel.ico"?>
+<zk contentStyle="overflow:auto">
+    <div self="@define(content)" apply="org.zkoss.bind.BindComposer"
+         viewModel="@id('vm') @init('com.ec.controlador.vistas.DescargaSriVm')"
+         class="sri_page" width="100%">
+
+        <div class="sri_toolbar" width="100%">
+            <label class="sri_toolbar_title" value="@load(vm.titulo)"/>
+            <div class="sri_toolbar_spacer"/>
+            <div class="cat_field">
+                <span>Desde</span>
+                <datebox value="@bind(vm.inicio)" format="dd/MM/yyyy" buttonVisible="true" lenient="true"/>
+            </div>
+            <div class="cat_field">
+                <span>Hasta</span>
+                <datebox value="@bind(vm.fin)" format="dd/MM/yyyy" buttonVisible="true" lenient="true"/>
+            </div>
+            <button label="Consultar" class="fa-solid fa-magnifying-glass btn_fact btn_primary"
+                    onClick="@command('buscar')"/>
+            <button label="Cargar TXT" class="fa-solid fa-file-arrow-up btn_fact btn_primary"
+                    onClick="@command('cargarTxt')"
+                    tooltiptext="Importar el archivo TXT de comprobantes recibidos del SRI"/>
+            <button label="Cargar XML" class="fa-solid fa-file-code btn_fact btn_primary"
+                    onClick="@command('cargarXml')"
+                    tooltiptext="Importar XML autorizados (sin consultar el SRI)"/>
+        </div>
+
+        <div class="sri_card sri_hint_bar">
+            <label value="@load(vm.mensajeEstado)"/>
+            <label class="sri_hint"
+                   value="Solo archivos locales: cargue el TXT de recibidos y los XML autorizados. No hay descarga automática desde el portal SRI."/>
+        </div>
+
+        <div class="sri_card">
+            <listbox model="@load(vm.lista)" mold="paging" pageSize="20" width="100%">
+                <listhead>
+                    <listheader label="Emisión" width="95px"/>
+                    <listheader label="Serie" width="130px"/>
+                    <listheader label="RUC emisor" width="120px"/>
+                    <listheader label="Razón social"/>
+                    <listheader label="Total" width="90px"/>
+                    <listheader label="Clave de acceso" width="280px"/>
+                    <listheader label="Clasificación" width="120px"/>
+                    <listheader label="XML" width="55px"/>
+                    <listheader label="" width="150px"/>
+                </listhead>
+                <template name="model">
+                    <listitem>
+                        <listcell label="@load(each.scrFechaEmision)"/>
+                        <listcell label="@load(each.scrSerie)"/>
+                        <listcell label="@load(each.scrRucEmisor)"/>
+                        <listcell label="@load(each.scrRazonSocial)"/>
+                        <listcell label="@load(each.scrTotal)"/>
+                        <listcell label="@load(each.scrClaveAcceso)"/>
+                        <listcell label="@load(each.scrEstadoClasificacion)"/>
+                        <listcell label="@load(each.xmlEstadoTexto)"/>
+                        <listcell>
+                            <hlayout spacing="4px" sclass="sri_row_actions">
+                                <button label="XML" sclass="sri_mini"
+                                        tooltiptext="Ver XML autorizado"
+                                        onClick="@command('verXml', valor=each)"/>
+                                <button label="RIDE" sclass="sri_mini"
+                                        tooltiptext="Ver PDF representación impresa"
+                                        onClick="@command('verRide', valor=each)"/>
+                            </hlayout>
+                        </listcell>
+                    </listitem>
+                </template>
+            </listbox>
+        </div>
+    </div>
+</zk>

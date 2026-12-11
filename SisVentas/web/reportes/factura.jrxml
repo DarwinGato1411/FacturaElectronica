@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="factura" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryNewPage="true">
 	<property name="ireport.zoom" value="2.3579476910000046"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="534"/>
+	<property name="ireport.y" value="774"/>
 	<style name="table">
 		<box>
 			<pen lineWidth="1.0" lineColor="#000000"/>
@@ -28,13 +28,54 @@
 			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 		</parameter>
 		<queryString>
-			<![CDATA[SELECT
-*
-FROM
-factura
-INNER JOIN detalle_factura ON detalle_factura.id_factura = factura.id_factura
-INNER JOIN producto ON detalle_factura.id_producto = producto.id_producto
-where factura.id_factura=$P{id_factura};]]>
+			<![CDATA[SELECT (x.f).*, (x.d).*, (x.p).*, x.linea_combo
+FROM (
+	SELECT
+		f,
+		d,
+		p,
+		d.id_detalle AS sort_det,
+		CAST(0 AS integer) AS sort_comp,
+		CAST(0 AS integer) AS linea_combo
+	FROM factura f
+	INNER JOIN detalle_factura d ON d.id_factura = f.id_factura
+	INNER JOIN producto p ON d.id_producto = p.id_producto
+	WHERE f.id_factura = $P{id_factura}
+
+	UNION ALL
+
+	SELECT
+		f,
+		jsonb_populate_record(
+			d,
+			jsonb_build_object(
+				'id_producto', comp.id_producto,
+				'det_cantidad', d.det_cantidad,
+				'det_subtotal', 0,
+				'det_total', 0,
+				'det_iva', 0,
+				'det_totalconiva', 0,
+				'det_pordescuento', 0,
+				'det_valdescuento', 0,
+				'det_subtotaldescuento', 0,
+				'det_totaldescuento', 0,
+				'det_totaldescuentoiva', 0,
+				'det_cantpordescuento', 0,
+				'det_subtotaldescuentoporcantidad', 0
+			)
+		)::detalle_factura,
+		comp,
+		d.id_detalle AS sort_det,
+		cp.id_combo AS sort_comp,
+		CAST(1 AS integer) AS linea_combo
+	FROM factura f
+	INNER JOIN detalle_factura d ON d.id_factura = f.id_factura
+	INNER JOIN producto padre ON d.id_producto = padre.id_producto
+	INNER JOIN public.combo_producto cp ON cp.id_producto_padre = padre.id_producto
+	INNER JOIN producto comp ON cp.id_producto = comp.id_producto
+	WHERE f.id_factura = $P{id_factura}
+) x
+ORDER BY x.sort_det ASC, x.linea_combo ASC, x.sort_comp ASC;]]>
 		</queryString>
 		<field name="id_factura" class="java.lang.Integer"/>
 		<field name="id_estado" class="java.lang.Integer"/>
@@ -190,6 +231,7 @@ where factura.id_factura=$P{id_factura};]]>
 		<field name="prod_porcentaje_ice" class="java.math.BigDecimal"/>
 		<field name="prod_graba_ice" class="java.lang.Boolean"/>
 		<field name="prod_detalle" class="java.lang.String"/>
+		<field name="linea_combo" class="java.lang.Integer"/>
 	</subDataset>
 	<parameter name="numfactura" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -356,6 +398,7 @@ where   factura.fac_numero=$P{numfactura};]]>
 	<field name="isprincipal" class="java.lang.Boolean"/>
 	<field name="plazo" class="java.lang.String"/>
 	<field name="unidad_tiempo" class="java.lang.String"/>
+	<field name="am_ruc_proveedor" class="java.lang.String"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -728,7 +771,7 @@ where   factura.fac_numero=$P{numfactura};]]>
 								<textElement textAlignment="Center" verticalAlignment="Middle">
 									<font size="6"/>
 								</textElement>
-								<textFieldExpression class="java.lang.String"><![CDATA[$F{det_descripcion}]]></textFieldExpression>
+								<textFieldExpression class="java.lang.String"><![CDATA[$F{linea_combo} != null && $F{linea_combo} > 0 ? "  * " + ($F{prod_nombre} != null ? $F{prod_nombre} : "") : $F{det_descripcion}]]></textFieldExpression>
 							</textField>
 						</jr:detailCell>
 					</jr:column>
@@ -847,7 +890,7 @@ where   factura.fac_numero=$P{numfactura};]]>
 				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{fac_total_base_gravaba}.add( $F{fac_subt_5}).add($F{fac_subt_15}).add($F{fac_total_base_cero})]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="222" y="144" width="73" height="12" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="222" y="153" width="73" height="12" forecolor="#000000" backcolor="#FFFFFF"/>
 				<box leftPadding="2" rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Top" rotation="None" lineSpacing="Single" markup="none">
 					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
@@ -1012,7 +1055,7 @@ where   factura.fac_numero=$P{numfactura};]]>
 				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{fac_iva_15}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
-				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="10" y="144" width="212" height="12" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="10" y="153" width="212" height="12" forecolor="#000000" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Right" verticalAlignment="Top" rotation="None" lineSpacing="Single" markup="none">
 					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
 				</textElement>
@@ -1129,14 +1172,14 @@ where   factura.fac_numero=$P{numfactura};]]>
 				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{fac_valor_sin_subsidio}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="10" y="131" width="212" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="10" y="140" width="212" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Right" verticalAlignment="Top" rotation="None" lineSpacing="Single" markup="none">
 					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
 				</textElement>
 				<text><![CDATA[Forma de Pago]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="222" y="131" width="73" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement style="table_TD" positionType="Float" mode="Opaque" x="222" y="140" width="73" height="13" forecolor="#000000" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Right" verticalAlignment="Top" rotation="None" lineSpacing="Single" markup="none">
 					<font fontName="SansSerif" size="8" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
 				</textElement>
@@ -1207,7 +1250,7 @@ where   factura.fac_numero=$P{numfactura};]]>
 				<textFieldExpression class="java.lang.String"><![CDATA[$F{cli_correo}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
-				<reportElement style="table_TD" positionType="Float" x="10" y="107" width="345" height="14"/>
+				<reportElement style="table_TD" positionType="Float" x="10" y="119" width="345" height="14"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.0"/>
 				</box>
@@ -1215,6 +1258,34 @@ where   factura.fac_numero=$P{numfactura};]]>
 					<font size="8" isStrikeThrough="false"/>
 				</textElement>
 				<textFieldExpression class="java.lang.String"><![CDATA[$F{fac_observacion}==null?"":"Observación: "+$F{fac_observacion}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement style="table_TD" positionType="Float" x="10" y="107" width="82" height="12"/>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[RUC Proveedor:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement style="table_TD" positionType="Float" x="92" y="107" width="263" height="12"/>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right">
+					<font size="8" isStrikeThrough="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{am_ruc_proveedor}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>

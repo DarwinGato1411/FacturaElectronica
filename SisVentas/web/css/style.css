@@ -3,6 +3,14 @@
     margin: 0px;
 
 }
+
+:root {
+    --color-accent: #2b6b9e;
+    --color-navy: #122536;
+    --color-surface: #ffffff;
+    --color-success: #1b8c7d;
+    --color-danger: #b54a4a;
+}
 element.style {
     overflow: hidden    ;
 }
@@ -30,9 +38,9 @@ element.style {
     overflow: hidden;
 }
 .banner {
-    background-color:transparent;
-    color: black;
-    padding: 10px 5px 5px 10px;
+    background-color:#2b6b9e;
+    color: #ffffff;
+    padding: 0;
 }
 .banner-head{
     font-size: 1.2em;
@@ -45,7 +53,7 @@ element.style {
 } 
 
 .footer {
-    background-color:#00a3e9;
+    background-color:#2b6b9e;
     color: black;
     padding-top: 5px;
 }
@@ -160,7 +168,7 @@ element.style {
 .mainmenu.z-tabbox .z-tab .z-tab-hm 
 {
     background-image:none;
-    background-color: #ff0000;
+    background-color: #122536;
     background-position : center;
     background-repeat : repeat;
     height:auto;
@@ -169,7 +177,7 @@ element.style {
 .mainmenu.z-tabbox .z-tab .z-tab-hm:hover 
 {
     background-image:none;
-    background-color: #ff0000;
+    background-color: #122536;
     background-position : center;
     background-repeat : repeat-X;
     height:36px;
@@ -180,7 +188,7 @@ element.style {
 .mainmenu.z-tabbox .z-tab .z-tab-hl 
 {
     background-image:none;
-    background-color: #ff0000;
+    background-color: #122536;
     background-position : left ;
     background-repeat : repeat;
     height:36px;
@@ -189,7 +197,7 @@ element.style {
 .mainmenu.z-tabbox .z-tab .z-tab-hl:hover 
 {
     background-image:none;
-    background-color: #ff0000;
+    background-color: #122536;
     background-position : left ;
     background-repeat : repeat;
     height:36px;
@@ -201,7 +209,7 @@ element.style {
 .mainmenu.z-tabbox .z-tab .z-tab-hr 
 {
     background-image:none;
-    background-color: #ff0000;
+    background-color: #122536;
     background-position : right ;
     background-repeat : repeat;
     height:36px;
@@ -210,7 +218,7 @@ element.style {
 .mainmenu.z-tabbox .z-tab .z-tab-hr:hover 
 {
     background-image:none;
-    background-color: #ff0000;
+    background-color: #122536;
     background-position : right ;
     background-repeat : repeat;
     height:36px;
@@ -243,26 +251,26 @@ element.style {
 .z-toolbar 
 {
     background: none;
-    background-color: #cff791;
+    background-color: #f7f7f8;
     height: 18px;
 }
 
 .z-toolbarbutton-over .z-toolbarbutton-cnt
 {
     background-image:none;
-    background-color: #cff791;
+    background-color: #f7f7f8;
 
 }
 
 .z-toolbarbutton-select .z-toolbarbutton-cnt
 {
     background-image:none;
-    background-color: red;
+    background-color: #2b6b9e;
 
 }
 .botonMenuLateral{
     border:0px;
-    background: #23a865;
+    background: #02d895;
     /*background-color: transparent;*/
     font-size:12px;
     font-weight:bold; 
@@ -319,7 +327,7 @@ element.style {
 }
 .botonMenuLateralCotizada{
     border:0px;
-    background: #0275d8;
+    background: #2b6b9e;
     /*background-color: transparent;*/
     font-size:12px;
     font-weight:bold; 
@@ -338,7 +346,7 @@ element.style {
 }
 .botonMenuLateralAdministrativo{
     border:0px;
-    background: #5cb85c;
+    background: #02d895;
     /*background-color: transparent;*/
     font-size:12px;
     font-weight:bold; 
@@ -378,7 +386,7 @@ element.style {
 .preguntas{
     text-shadow: 0.05em 0.05em 0.05em #333;
     font-size: 1em;
-    color: #1c84cd;
+    color: #2b6b9e;
 }
 .numeroPregunta{
     text-shadow: 0.05em 0.05em 0.05em #333;
@@ -401,7 +409,7 @@ element.style {
 }
 .labelLogout{
     font-size: 1em;
-    color: red;
+    color: #d9534f;
     text-align: center;
     height: auto;
     font-weight: bold;
@@ -456,13 +464,13 @@ element.style {
 }
 
 .tituloMenuPrincipal {
-    background-color: #6dc6e6;
+    background-color: #2b6b9e;
 }
 
 .tituloLogin{
     display: block;color: #fff;
-    background-color: #002551;
-    border-color: #5bc0de;
+    background-color: #122536;
+    border-color: #2b6b9e;
     padding: 0.75rem 1.5rem;
     font-size:1em; 
     text-align: center;
@@ -577,28 +585,35 @@ div.z-listbox-body {
 
 .z-scrollbar-horizontal .z-scrollbar-indicator {
     height: 14px;
-    border: 1px solid #5bc0de;
+    border: 1px solid #2b6b9e;
     -webkit-border-radius: 2px;
     border-radius: 2px;
-    background: -webkit-linear-gradient(top, #5bc0de 0%, #5bc0de 100%);
-    background: linear-gradient(to bottom, #5bc0de 0%, #5bc0de 100%);
+    background: -webkit-linear-gradient(top, #2b6b9e 0%, #2b6b9e 100%);
+    background: linear-gradient(to bottom, #2b6b9e 0%, #2b6b9e 100%);
     position: absolute;
     top: 1px;
     cursor: pointer;
     z-index: 100;
 }
 
-div.z-listbox-header th.z-listheader, div.z-listbox-header th.z-auxheader {
+div.z-listbox-header th.z-listheader {
     position: relative;
     overflow: hidden;
     border: 1px solid;
     white-space: nowrap;
-    color: black;
-    border-color: #cfcfcf #cfcfcf #cfcfcf white;
+    color: #fff;
+    border-color: #03aff1;
     border-top: 0;
     padding: 0;
-    background: #90DCFF;
+    background: #03aff1;
     font-weight: bold;
+}
+
+div.z-listbox-header th.z-auxheader {
+    background: #ffffff;
+    color: #333;
+    border: none;
+    font-weight: normal;
 }
 
 div.z-listheader-cnt, div.z-listbox-header div.z-auxheader-cnt {
@@ -640,11 +655,11 @@ div.z-auxheader-cnt {
     padding-bottom: 2px;
     padding-right: 1px;
     text-decoration: none;
-    color: black;
+    color: #ffffff;
 }
 
 .z-menu-inner-m .z-menu-btn, .z-menuitem-inner-m .z-menuitem-btn {
-    color: #292b2c;
+    color: #ffffff;
 }
 div.z-listfooter-cnt, div.z-listcell-cnt, div.z-listheader-cnt {
     border: 0;
@@ -659,7 +674,7 @@ div.z-listfooter-cnt, div.z-listcell-cnt, div.z-listheader-cnt {
 }
 
 .z-window-embedded-tr, .z-window-modal-tr, .z-window-highlighted-tr, .z-window-overlapped-tr, .z-window-popup-tr {
-    background: #90DCFF;
+    background: #122536;
     position: relative;
     height: 5px;
     margin-right: -5px;
@@ -676,48 +691,48 @@ div.z-listfooter-cnt, div.z-listcell-cnt, div.z-listheader-cnt {
     font-size: 12px;
     font-weight: normal;
     cursor: default;
-    background: #90DCFF;
+    background: #122536;
 }
 
 .z-window-embedded-hr, .z-window-modal-hr, .z-window-highlighted-hr, .z-window-overlapped-hr, .z-window-popup-hr {
-    background: #90DCFF no-repeat right 0;
+    background: #122536 no-repeat right 0;
     padding-right: 6px;
     zoom: 1;
 }
 
 .z-window-embedded-hl, .z-window-modal-hl, .z-window-highlighted-hl, .z-window-overlapped-hl, .z-window-popup-hl {
-    background: #90DCFF no-repeat right 0;    
+    background: #122536 no-repeat right 0;    
     padding-left: 6px;
     zoom: 1;
 }
 
 .z-menupopup-cnt .z-menu a.z-menu-cnt, .z-menupopup-cnt .z-menuitem a.z-menuitem-cnt {
-    color: black;
+    color: #ffffff;
     display: block;
     line-height: 17px;
     outline-color: -moz-use-text-color;
     outline-style: none;
     outline-width: 0;
-    padding: 2px 21px 2px 3px;
+    padding: 10px 16px;
     white-space: nowrap;
     background: transparent;
     background-image: none;
 }
 
 .z-menupopup .z-menupopup-cnt{
-    background:transparent none repeat 0 0;
+    background:#2b6b9e none repeat 0 0;
     background-image:none;
     border:0 none;
     padding:0;
     margin:0!important;
-    overflow:hidden}
+    overflow:visible}
 
 .imgRedondaLogo {
     width:150px;
     height:150px;
     border-radius:150px;
-    border:3px solid #0098d8;
-    background: #0098d8
+    border:3px solid #2b6b9e;
+    background: #2b6b9e
 }
 
 
@@ -758,6 +773,6 @@ input, button, select, textarea {
 
 .celdabloqueada{
     font-size:12px;
-    background:#EBF5FB
+    background:#e6eef3
 }
 

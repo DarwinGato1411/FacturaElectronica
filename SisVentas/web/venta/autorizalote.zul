@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window  id="wAutoLote"  position="center,top" class="col-10 col-sm-10 col-md-4 col-lg-4" closable="true"  
          apply="org.zkoss.bind.BindComposer" contentStyle="overflow:auto"
-         viewModel="@id('vm') @init('com.ec.controlador.AutorizarEnLote')">
+         viewModel="@id('vm') @init('com.ec.controlador.AutorizarEnLote')"
+         onProcesarSiguiente="@command('procesarSiguiente')">
     
     <caption label="Autorizar el lote" style="font-weight:bold"
     /> 
@@ -10,11 +11,13 @@
             <div class="col-12 col-12 col-md-12 col-lg-12  form-group " align="center" >
                
                <image  src="/imagenes/procesando.gif"  ></image>
+               <label value="@load(vm.estadoLote)" style="display:block;margin-top:8px"/>
             </div>
             
             <div class="col-12 col-sm-12 col-md-12 col-lg-12  form-group" align="center" >
                     
                 <button label="AUTORIZAR EN LOTE"  
+                 autodisable="self"   
                        onClick="@command('autorizarEnLote')"
                        tooltiptext="Autorizar facturas en lote"/>
  

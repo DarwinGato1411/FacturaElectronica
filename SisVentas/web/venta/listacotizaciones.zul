@@ -3,6 +3,7 @@
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/sri.css?v11"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 
 <?init class="com.ec.seguridad.Autentificador"?>
@@ -17,43 +18,27 @@
             </tabs>
             <tabpanels >
                 
-                <tabpanel  height="98%" width="99%" class="factura" >     
-                                   
-                    <div class="row container-fluid">
-                    
-
-                        <div class="factura_header paint_all_row">
-                            <div class="fact_row fact_only_row_wrap">
-                                <div class="wrapper_data wrapper_data_only">
-                                    <div class="wrapper_input">
-                                        <span>Buscar</span>
-                                        <textbox 
-                                            class="input"
-                                            onChange="self.setValue(self.getValue().toUpperCase());"  
-                                            value="@bind(vm.buscarCliente)"                                                   
-                                            onOK="@command('buscarLikeCliente')"                                               
-                                            maxlength="100" 
-                                        />
-                                        <div 
-                                            class="fa-solid fa-magnifying-glass icon" style="font-size:10px;background-color:trasnsparent;font-weight:bold"
-                                            onClick="@command('buscarLikeCliente')"  
-                                            tooltiptext="Buscar "
-                                        />
-                                    </div>
-                                
-                                </div>
-                                <div class="wrapper_data wrapper_data_only">
-                                <div class="wrapper_input">
-                                    <button 
-                                        class="fa-solid fa-magnifying-glass btn_fact btn_primary"
-                                        onClick="@command('corregirProformasDiaActual')"  
-                                        tooltiptext="Corregir proformas repetidas">
-                                        Corregir proformas
-                                    </button>
-                                </div>
-                            </div>
-                            </div>
+                <tabpanel height="98%" width="100%" class="factura sri_tab">
+                    <div class="cat_page" width="100%">
+                    <div class="cat_toolbar">
+                        <label class="cat_toolbar_title" value="Proformas enviadas"/>
+                        <div class="cat_field">
+                            <span>Buscar</span>
+                            <textbox class="cat_search input"
+                                     onChange="self.setValue(self.getValue().toUpperCase());"
+                                     value="@bind(vm.buscarCliente)"
+                                     onOK="@command('buscarLikeCliente')"
+                                     maxlength="100"/>
                         </div>
+                        <button class="fa-solid fa-magnifying-glass btn_fact btn_primary"
+                                onClick="@command('buscarLikeCliente')"
+                                tooltiptext="Buscar"
+                                label="Buscar"/>
+                        <button class="fa-solid fa-magnifying-glass btn_fact btn_primary"
+                                onClick="@command('corregirProformasDiaActual')"
+                                tooltiptext="Corregir proformas repetidas"
+                                label="Corregir proformas"/>
+                    </div>
 
                         <div class="factura_body">
                             <listbox model="@load(vm.lstFacturas)" 

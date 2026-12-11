@@ -37,6 +37,12 @@ public class MailerClass {
     private Tipoambiente amb = new Tipoambiente();
     ServicioTipoAmbiente servicioTipoAmbiente = new ServicioTipoAmbiente();
 
+    /** Una sola conexión SMTP. Gmail tarda más en el handshake que en el mensaje. */
+    private static final Object SMTP_LOCK = new Object();
+    private static Session sesionSmtp;
+    private static Transport transporteSmtp;
+    private static String firmaSmtp;
+
     /**
      * Recupera el nombre del catálogo descrito en la enumeración
      *
@@ -74,23 +80,8 @@ public class MailerClass {
             String usuarioSmpt = "imdiquito@gmail.com";
             String password = "mspmsp506";
 
-            // Propiedades de la conexión
-            // Get system properties
-            Properties properties = System.getProperties();
-
-            // Setup mail server
-            properties.setProperty("mail.smtp.host", host);
-            properties.setProperty("mail.smtp.user", usuarioSmpt);
-            properties.setProperty("mail.smtp.password", password);
-            properties.setProperty("mail.smtp.port", port);
-            properties.setProperty("mail.smtp.starttls.enable", "true");
-            properties.setProperty("mail.smtp.auth", "true");
-            properties.setProperty("mail.debug", "false");
-            // Setup Port
-            properties.put("mail.smtp.ssl.trust", host);
-            SmtpAuthenticator auth = new SmtpAuthenticator();
-            // Get the default Session object.
-            Session session = Session.getInstance(properties, auth);
+            Properties properties = propiedadesSmtp(host, port, usuarioSmpt);
+            Session session = sesionPara(properties, usuarioSmpt, password, host, port, protocol);
             MimeMessage m = new MimeMessage(session);
             String nickFrom = MimeUtility.encodeText("Plataforma de búsqueda de funciones");
             String nickTo = MimeUtility.encodeText("Usuario genial");
@@ -167,12 +158,7 @@ public class MailerClass {
 //             m.setContent(dirDatos, "text/plain");
             m.setContent(multiParte);
 
-            Transport t = session.getTransport(protocol);
-//             t.connect();
-            t.connect(host, usuarioSmpt, password);
-            t.send(m);
-            t.close();
-            return true;
+            return enviarMensaje(session, m, host, port, protocol, usuarioSmpt, password);
         } catch (javax.mail.MessagingException e) {
             System.out.println("error" + e);
             e.printStackTrace();
@@ -231,23 +217,8 @@ public class MailerClass {
             String usuarioSmpt = amb.getAmUsuarioSmpt().trim();
             String password = amb.getAmPassword().trim();
 
-            // Propiedades de la conexión
-            // Get system properties
-            Properties properties = System.getProperties();
-
-            // Setup mail server
-            properties.setProperty("mail.smtp.host", host);
-            properties.setProperty("mail.smtp.user", usuarioSmpt);
-            properties.setProperty("mail.smtp.password", password);
-            properties.setProperty("mail.smtp.port", port);
-            properties.setProperty("mail.smtp.starttls.enable", "true");
-            properties.setProperty("mail.smtp.auth", "true");
-            properties.setProperty("mail.debug", "false");
-            // Setup Port
-            properties.put("mail.smtp.ssl.trust", host);
-            SmtpAuthenticator auth = new SmtpAuthenticator();
-            // Get the default Session object.
-            Session session = Session.getInstance(properties, auth);
+            Properties properties = propiedadesSmtp(host, port, usuarioSmpt);
+            Session session = sesionPara(properties, usuarioSmpt, password, host, port, protocol);
             MimeMessage m = new MimeMessage(session);
             String nickFrom = MimeUtility.encodeText(amb.getAmNombreComercial());
 //            String nickTo = MimeUtility.encodeText(amb.getAmNombreComercial());
@@ -356,12 +327,7 @@ public class MailerClass {
 //             m.setContent(dirDatos, "text/plain");
             m.setContent(multiParte);
 
-            Transport t = session.getTransport(protocol);
-//             t.connect();
-            t.connect(host, usuarioSmpt, password);
-            t.send(m);
-            t.close();
-            return true;
+            return enviarMensaje(session, m, host, port, protocol, usuarioSmpt, password);
         } catch (javax.mail.MessagingException e) {
             System.out.println("error" + e);
             e.printStackTrace();
@@ -370,6 +336,82 @@ public class MailerClass {
         } catch (UnsupportedEncodingException ex) {
             Logger.getLogger(MailerClass.class.getName()).log(Level.SEVERE, null, ex);
             return false;
+        }
+    }
+
+    private static Properties propiedadesSmtp(String host, String port, String usuario) {
+        Properties properties = new Properties();
+        properties.setProperty("mail.smtp.host", host);
+        properties.setProperty("mail.smtp.user", usuario);
+        properties.setProperty("mail.smtp.port", port);
+        properties.setProperty("mail.smtp.starttls.enable", "true");
+        properties.setProperty("mail.smtp.auth", "true");
+        properties.setProperty("mail.debug", "false");
+        properties.setProperty("mail.smtp.connectiontimeout", "15000");
+        properties.setProperty("mail.smtp.timeout", "20000");
+        properties.setProperty("mail.smtp.writetimeout", "20000");
+        properties.put("mail.smtp.ssl.trust", host);
+        return properties;
+    }
+
+    private static Session sesionPara(Properties properties, final String usuario, final String password,
+            String host, String port, String protocol) throws javax.mail.MessagingException {
+        String firma = host + "|" + port + "|" + protocol + "|" + usuario;
+        synchronized (SMTP_LOCK) {
+            if (sesionSmtp == null || !firma.equals(firmaSmtp)) {
+                cerrarTransporte();
+                firmaSmtp = firma;
+                sesionSmtp = Session.getInstance(properties, new Authenticator() {
+                    @Override
+                    protected PasswordAuthentication getPasswordAuthentication() {
+                        return new PasswordAuthentication(usuario, password);
+                    }
+                });
+            }
+            return sesionSmtp;
+        }
+    }
+
+    /**
+     * send() es estático y abre otra conexión. sendMessage usa la que ya está abierta.
+     */
+    private static boolean enviarMensaje(Session session, MimeMessage mensaje, String host, String port,
+            String protocol, String usuario, String password) throws javax.mail.MessagingException {
+        synchronized (SMTP_LOCK) {
+            try {
+                Transport t = transporteAbierto(session, host, port, protocol, usuario, password);
+                t.sendMessage(mensaje, mensaje.getAllRecipients());
+                return true;
+            } catch (javax.mail.MessagingException ex) {
+                cerrarTransporte();
+                throw ex;
+            }
+        }
+    }
+
+    private static Transport transporteAbierto(Session session, String host, String port, String protocol,
+            String usuario, String password) throws javax.mail.MessagingException {
+        if (transporteSmtp != null && transporteSmtp.isConnected() && session == sesionSmtp) {
+            return transporteSmtp;
+        }
+        cerrarTransporte();
+        int puerto = 587;
+        try {
+            puerto = Integer.parseInt(port);
+        } catch (NumberFormatException ignore) {
+        }
+        transporteSmtp = session.getTransport(protocol);
+        transporteSmtp.connect(host, puerto, usuario, password);
+        return transporteSmtp;
+    }
+
+    private static void cerrarTransporte() {
+        if (transporteSmtp != null) {
+            try {
+                transporteSmtp.close();
+            } catch (Exception ignore) {
+            }
+            transporteSmtp = null;
         }
     }
 }

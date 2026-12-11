@@ -135,6 +135,9 @@ public class Parametrizar implements Serializable {
     @Column(name = "bloqueo_productos")
     private Boolean bloqueoProducto;
 
+    @Column(name = "par_con_datos")
+    private Boolean parConDatos;
+
     public Parametrizar() {
     }
 
@@ -374,7 +377,7 @@ public class Parametrizar implements Serializable {
     }
 
     public Integer getParNumeroFactura() {
-        return parNumeroFactura==null?0:parNumeroFactura;
+        return parNumeroFactura == null ? 0 : parNumeroFactura;
     }
 
     public void setParNumeroFactura(Integer parNumeroFactura) {
@@ -433,11 +436,19 @@ public class Parametrizar implements Serializable {
     }
 
     public Boolean getBloqueoProducto() {
-        return bloqueoProducto==null?Boolean.FALSE:bloqueoProducto;
+        return bloqueoProducto == null ? Boolean.FALSE : bloqueoProducto;
     }
 
     public void setBloqueoProducto(Boolean bloqueoProducto) {
         this.bloqueoProducto = bloqueoProducto;
+    }
+
+    public Boolean getParConDatos() {
+        return parConDatos == null ? Boolean.FALSE : parConDatos;
+    }
+
+    public void setParConDatos(Boolean parConDatos) {
+        this.parConDatos = parConDatos;
     }
 
 }

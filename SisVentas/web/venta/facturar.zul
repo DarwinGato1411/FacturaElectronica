@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?link rel="stylesheet" type="text/css" href="/css/boostrap/bootstrap.css"?>  
 <?link rel="stylesheet" type="text/css" href="/css/style.css"?>
-<?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css"?>
+<?link rel="stylesheet" type="text/css" href="/css/app/ventas/facturar.css?v36"?>
 <?link rel="stylesheet" type="text/css" href="/css/app/ventas/modales.css"?>
 <?script src="https://kit.fontawesome.com/484b16c999.js"?>
 <?script src="/js/icon.js"?>
@@ -16,7 +16,6 @@
           onCreate="@command('aperturaCaja')"
           viewModel="@id('vm') @init('com.ec.controlador.Facturar')" width="100%" class="containerFactura">
     
-        <timer delay="30000" repeats="true" onTimer="@command('refrescarPagina')" />
         <tabbox  width="100%"  tabscroll="true" >
             <tabs >
                 <tab label="Emitir factura" sclass="menutabs"/>
@@ -31,7 +30,7 @@
 
                         
                         <div class="factura_header">
-                            <div class="fact_row">
+                            <div class="fact_row fact_row_cliente">
                                 <div class="wrapper_data wrapper_data1">
                                     <div class="wrapper_input">
                                         <span>Cédula:</span>
@@ -51,8 +50,6 @@
                                             onClick="@command('buscarClienteEnLista')"  
                                             tooltiptext="Buscar"
                                         />
-
-                                     
                                     </div>
                                     <div class="wrapper_input">
                                         <span>Cliente:</span>
@@ -64,9 +61,7 @@
                                     </div>
                                     <div class="wrapper_input">
                                         <span>Emisión:</span>
-                                    
                                         <datebox 
-
                                             compact="true"  
                                             value="@bind(vm.fechafacturacion)" 
                                             readonly="true" 
@@ -77,12 +72,9 @@
                                             class="input_date"
                                         />
                                         <div class="fa-solid fa-calendar icon" />
-
-                                   
                                     </div>
                                     <div class="wrapper_input">
                                         <span>Cobro:</span>
-
                                         <datebox 
                                             compact="true" 
                                             value="@bind(vm.facFechaCobro)" 
@@ -95,34 +87,12 @@
                                         />
                                         <div class="fa-solid fa-calendar icon" />
                                     </div>
-                                    <div class="wrapper_input">
-                                        <span>Forma de Pago:</span>
-
-                                        <combobox  
-                                            model="@load(vm.listaFormaPago)"  
-                                            selectedItem="@bind(vm.formaPagoSelected)" 
-                                            readonly="true" 
-                                            width="300px"
-                                           >
-                                            <template name="model">
-                                                <comboitem  label="@bind(each.forNombre)"/>
-                                            </template>                                      
-                                        </combobox>
-                                        <!--<div class="fa-solid fa-chevron-down icon" />-->
-                                    </div>
-                                    
-                              
                                 </div>
                                 <div class="wrapper_data wrapper_data2">
-                                
-                                
-                                
-                                    <div class="wrapper_input">
-                                        <!--<span>Documento:</span>-->
-
-                                        <radiogroup 
-                                            class="radio_group"  
-                                            selectedItem="@bind(vm.tipoVenta)" 
+                                    <div class="wrapper_input wrapper_radios">
+                                        <radiogroup
+                                            class="radio_group"
+                                            selectedItem="@bind(vm.tipoVenta)"
                                             onCheck="@command('verificarNumeracion')">
                                             <radio label="Factura" value="FACT"/>
                                             <radio label="Proforma" value="PROF"/>
@@ -130,22 +100,34 @@
                                             <radio label="Nota Entrega " value="NTE"/>
                                         </radiogroup>
                                     </div>
-                                    <div class="wrapper_input">
-                                        <!--<span>Estado:</span>-->
-                                        <radiogroup 
-                                            selectedItem="@bind(vm.estdoFactura)" 
+                                    <div class="wrapper_input wrapper_radios">
+                                        <radiogroup
+                                            selectedItem="@bind(vm.estdoFactura)"
                                             class="radio_group">
                                             <radio label="Pagado" value="PA" />
-                                            <radio label="Pendiente" value="PE"/>                                               
+                                            <radio label="Pendiente" value="PE"/>
                                         </radiogroup>
+                                    </div>
+                                </div>
+                                <div class="wrapper_data wrapper_data3">
+                                    <div class="wrapper_input">
+                                        <span>Forma de Pago:</span>
+                                        <combobox  
+                                            model="@load(vm.listaFormaPago)"  
+                                            selectedItem="@bind(vm.formaPagoSelected)" 
+                                            readonly="true"
+                                            class="textoFechaDateBox">
+                                            <template name="model">
+                                                <comboitem  label="@bind(each.forNombre)"/>
+                                            </template>                                      
+                                        </combobox>
                                     </div>
                                     <div class="wrapper_input">
                                         <span>Tipo venta:</span>
                                         <combobox onSelect="@command('actualizarCostoVenta')"   
-                                                 
                                                   readonly="true"										
-                                                  class=" textoFechaDateBox"
-                                                  selectedItem="@bind(vm.clietipo)"                                >
+                                                  class="textoFechaDateBox"
+                                                  selectedItem="@bind(vm.clietipo)">
                                             <comboitem label="Precio venta publico" value="0" />                    
                                             <comboitem label="Precio por mayor" value="1" />
                                             <comboitem label="Precio por caja" value="2" />
@@ -156,8 +138,7 @@
                                         <combobox 
                                             onSelect="@command('actualizarCostoVenta')"  
                                             readonly="true"
-                                                 
-                                            class="  textoFechaDateBox"                              
+                                            class="textoFechaDateBox"                              
                                             selectedItem="@bind(vm.facplazo)">
                                             <comboitem label="CONTADO" value="0"/> 
                                             <comboitem label="15 DIAS" value="15" />                    
@@ -167,13 +148,10 @@
                                             <comboitem label="90 DIAS" value="90" />
                                             <comboitem label="120 DIAS" value="120" />
                                         </combobox>
-                                    
-                                        <!--<div class="fa-solid fa-chevron-down icon" />-->
                                     </div>
-                                
                                 </div>
                             </div>
-                            <div class="fact_row">
+                            <div class="fact_row fact_row_acciones">
                                 <div class="wrapper_data">
                                     <div class="wrapper_input">
                                         <span>Sindesc:</span>
@@ -249,7 +227,7 @@
                                         <span>Banco:</span>
                                         <combobox 
                                             readonly="true" 
-                                                                       
+                                                  width="70px"                     
                                             selectedItem="@bind(vm.factura.entidadFinanciera)">
                                             <comboitem label="PICHINCHA" value="PICHINCHA"/> 
                                             <comboitem label="PRODUBANCO" value="PRODUBANCO" />                    
@@ -265,12 +243,11 @@
                                         <!--<div class="fa-solid fa-chevron-down icon" />-->
                                     </div>
                                     
-                                    <div class="wrapper_input">
+                                    <div class="wrapper_input wrapper_btn_accion">
                                         <button 
                                             autodisable="self"
                                             label="Nota entrega"
                                             width="100%"
-                                                                                                   
                                             class="fa-notdog fa-solid fa-list  btn_fact btn-warning"
                                             onClick="@command('verNotasEntrega')"
                                             tooltiptext="Cargar notas de entrega"/>
@@ -310,7 +287,7 @@
                                             tooltiptext="Numero de comprobante"
                                             value="@bind(vm.factura.numComprobante)" 
                                             readonly="false"
-                                            onChange="self.setValue(self.getValue().toUpperCase().trim());" 
+                                            onChange="@command('copiarTotalValorComprobante')" 
                                             class="input" 
                                         />
                                     </div>
@@ -319,13 +296,14 @@
                                         <textbox constraint="/^[0-9]{1,9}(?:[.][0-9]{1,2})?$/:Ingrese solo numeros"   
                                                  tooltiptext="Valor del comprobante"                                     
                                             value="@bind(vm.factura.valorComprobante)" 
-                                            readonly="false"                                             
+                                            readonly="false"
+                                            onChange="@command('aplicarValorComprobanteEfectivo')"
                                             class="input" 
                                         />
                                     </div>
                                     
                                     
-                                    <div class="wrapper_input">
+                                    <div class="wrapper_input wrapper_btn_accion">
                                         <button 
                                             autodisable="self"   
                                             class="fa-solid fa-floppy-disk btn_fact btn_primary"                  
@@ -334,59 +312,43 @@
                                             label="Facturar y Enviar al SRI"
                                             width="100%"
                                         />
-
                                     </div>
                                 </div>
-                                <div class="wrapper_data">
-                                   
-                                    <div class="wrapper_input" >
-                                        <!--<span   >-->
-                                        <label  class="input_total"   style="background-color:transparent" value="Total :"> </label> 
-                                        <!--</span>-->
-                                        <!--<div class="wrapper_input_text" style="width:100%">-->
-                                        <!--<div class="fa-solid fa-dollar-sign icon"></div>-->
-                                        <textbox  
-                                            
-                                            value="@bind(vm.valorTotalCotizacion)"                                                 
+                                <div class="wrapper_data wrapper_totales">
+                                    <div class="wrapper_input">
+                                        <label class="input_total lbl_total" value="Total:" />
+                                        <textbox
+                                            value="@bind(vm.valorTotalCotizacion)"
                                             readonly="true"
                                             class="input_total"
                                         />
-                                        <!--</div>-->
                                     </div>
-                                    <div class="wrapper_input" style="">
-                                        <!--<span>Cobrar:</span>-->
-                                        <label class="input_cobro" value="Cobrar:"> </label> 
-                                        <textbox 
-                                            class="input_cobro" 
-                                            constraint="/^[0-9]{1,9}(?:[.][0-9]{1,2})?$/:Ingrese solo numeros" 
+                                    <div class="wrapper_input">
+                                        <label class="input_cobro lbl_total" value="Cobrar:" />
+                                        <textbox
+                                            class="input_cobro"
+                                            constraint="/^[0-9]{1,9}(?:[.][0-9]{1,2})?$/:Ingrese solo numeros"
                                             onOK="@command('calcularCambio')"
                                             value="@bind(vm.cobro)"
                                         />
                                     </div>
-                                
                                     <div class="wrapper_input">
-                                        
-                                        <label  style="background-color:transparent" class="input_cambio" value="Cambio:"> </label> 
-                                        <textbox  
-                                            readonly="true" 
+                                        <label class="input_cambio lbl_total" value="Cambio:" />
+                                        <textbox
+                                            readonly="true"
                                             class="input_cambio"
-                                            value="@bind(vm.cambio)" 
+                                            value="@bind(vm.cambio)"
                                         />
                                     </div>
                                     <div class="wrapper_input">
-                                        <span>Efectivo($):</span>  
-                                        <textbox constraint="/^[0-9]{1,9}(?:[.][0-9]{1,2})?$/:Ingrese solo numeros"                                          
+                                        <span>Efectivo($):</span>
+                                        <textbox constraint="/^[0-9]{1,9}(?:[.][0-9]{1,2})?$/:Ingrese solo numeros"
                                             tooltiptext="Valor en efectivo"
                                             value="@bind(vm.factura.valorEfectivo)"
-                                            class="input" 
+                                            class="input"
                                         />
-
-
                                     </div>
-                                    <div class="wrapper_input">
-                                       
-                                        <!--                                    </div>
-                                        <div class="wrapper_input">-->
+                                    <div class="wrapper_input wrapper_btn_accion">
                                         <button 
                                             autodisable="self"   
                                             class="fa-solid fa-floppy-disk btn_fact btn_primary"                  
@@ -395,7 +357,6 @@
                                             label="Facturar"
                                             width="100%"
                                         />
-
                                     </div>
                                     
                                 
